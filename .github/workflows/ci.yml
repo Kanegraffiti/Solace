@@ -4,11 +4,15 @@ on:
   push:
     branches: ["main", "master"]
   pull_request:
+  workflow_dispatch:
 
 jobs:
   lint-test:
-    runs-on: ubuntu-latest
+    name: lint-test (${{ matrix.python-version }})
+    # Python 3.9 is unavailable on Ubuntu 26.04.
+    runs-on: ${{ matrix.python-version == '3.9' && 'ubuntu-24.04' || 'ubuntu-latest' }}
     strategy:
+      fail-fast: false
       matrix:
         python-version: ["3.9", "3.10", "3.11", "3.14"]
     steps:
@@ -23,7 +27,10 @@ jobs:
           pip install -r requirements.txt
           pip install -r requirements-dev.txt
       - name: Installer shell syntax
-        run: bash -n install.sh scripts/qwen.sh scripts/setup-qwen-termux.sh
+        run: |
+          for script in install.sh scripts/qwen.sh scripts/setup-qwen-termux.sh; do
+            bash -n "$script" || exit 1
+          done
       - name: Ruff
         run: >-
           ruff check journal.py install.py solace/configuration.py solace/memory.py
