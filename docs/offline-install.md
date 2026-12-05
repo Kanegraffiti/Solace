@@ -54,6 +54,6 @@ python scripts/build-offline-kit.py dist/kanegraffiti_solace-0.1.0-py3-none-any.
 The script stops if a dependency has no compatible wheel. On Termux where
 native wheels may not be available, provision the matching packages from
 Termux separately. No kit includes Python, a model, or anyone's personal
-The base kit supports Markdown export; PDF export is a separate install extra.
-journal. Keep the checksums from a trusted copy and compare them after moving
+journal. The base kit supports Markdown export; PDF export is a separate
+install extra. Keep the checksums from a trusted copy and compare them after moving
 the files. Installing does not enable optional sync or local model use.
