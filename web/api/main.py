@@ -17,7 +17,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
-from journal import ENTRY_TYPES, add_entry, export_entries, load_entries
+from solace.journal import ENTRY_TYPES, add_entry, export_entries, load_entries
 from solace.configuration import (
     CONFIG_PATH,
     STORAGE_DIR,
@@ -25,7 +25,7 @@ from solace.configuration import (
     is_password_enabled,
     load_config,
 )
-from trainer import load_index, query, rebuild_index, teach
+from solace.trainer import load_index, query, rebuild_index, teach
 
 LOCAL_ONLY_NOTICE = (
     "Local-only Solace API. Do not expose this service to networks you do not"

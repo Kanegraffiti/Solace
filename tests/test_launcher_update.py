@@ -41,7 +41,7 @@ from solace import updater
 
 class BlockInteractiveImports:
     def find_spec(self, fullname, *args):
-        if fullname.split(".")[0] in {"main", "openpyxl", "pyexpat", "rich", "cryptography"}:
+        if fullname == "solace.cli" or fullname.split(".")[0] in { "openpyxl", "pyexpat", "rich", "cryptography"}:
             raise AssertionError(f"Unexpected update dependency: {fullname}")
 
 sys.meta_path.insert(0, BlockInteractiveImports())

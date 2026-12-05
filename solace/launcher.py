@@ -13,7 +13,7 @@ from pathlib import Path
 from typing import Dict, Optional, Sequence
 
 # When this file is launched directly from an installed wrapper, add the repo
-# root so the historical root ``main.py`` remains importable.
+# root so the package is importable even from another working directory.
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
@@ -59,7 +59,7 @@ from rich.panel import Panel  # noqa: E402
 from rich.prompt import Confirm, Prompt  # noqa: E402
 from rich.table import Table  # noqa: E402
 
-import main as core  # noqa: E402
+from solace import cli as core  # noqa: E402
 from solace.assistant_router import route_request  # noqa: E402
 from solace.configuration import get_cipher, get_storage_path, save_config  # noqa: E402
 from solace.english_editor import edit_english, edit_english_file  # noqa: E402

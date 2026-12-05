@@ -6,10 +6,10 @@ This document outlines the current project structure and suggests starting point
 
 ```
 README.md
-main.py                              # interactive CLI entry point
-journal.py                           # journal storage helpers
-mimic.py                             # rule-based conversational replies
-trainer.py                           # training snippet manager
+solace/cli.py                        # interactive CLI entry point
+solace/journal.py                           # journal storage helpers
+solace/mimic.py                             # rule-based conversational replies
+solace/trainer.py                           # training snippet manager
 solace/
   configuration.py                   # config handling + storage path helpers
   memory.py                          # fuzzy search across entries
@@ -54,7 +54,7 @@ This design intentionally avoids network calls and heavyweight dependencies, and
 
 ## Extending Solace
 
-New commands are registered inside `main.py` by adding to the `COMMANDS` mapping. Each command handler receives the raw argument string and can call into helper modules (journal, trainer, mimic, bash_intel, etc.). Keep handlers focused on user interaction and move reusable logic into dedicated modules so they can be tested independently.
+New commands are registered inside `solace/cli.py` by adding to the `COMMANDS` mapping. Each command handler receives the raw argument string and can call into helper modules (journal, trainer, mimic, bash_intel, etc.). Keep handlers focused on user interaction and move reusable logic into dedicated modules so they can be tested independently.
 
 When adding new storage requirements, update `solace.configuration.DEFAULT_CONFIG` so directories are created automatically and the config file documents their purpose.
 

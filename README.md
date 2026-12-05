@@ -525,14 +525,14 @@ See [`web/README.md`](web/README.md) for web-specific details.
 | `scripts/qwen.sh` | Standalone Termux `qwen` wrapper. |
 | `scripts/setup-qwen-termux.sh` | Explicit llama.cpp build + verified Qwen setup. |
 | `requirements-termux.txt` | Termux-safe core pip dependencies. |
-| `main.py` | Existing Rich CLI implementation used by the supported launcher. |
-| `journal.py` | Journal persistence, encryption/decryption, and export. |
-| `trainer.py` | User-taught snippet storage and lookup. |
+| `solace/cli.py` | Rich CLI implementation used by the supported launcher. |
+| `solace/journal.py` | Journal persistence, encryption/decryption, and export. |
+| `solace/trainer.py` | User-taught snippet storage and lookup. |
 | `solace/logic/` | Recall, companion, Bash/Python intelligence, and supporting logic. |
 | `solace/knowledge/` | Bundled offline programming recipes and error references. |
 | `solace/configuration.py` | Configuration, storage, password, and cipher management. |
 | `solace/sync.py` | Backup packaging plus local, S3, and WebDAV backends. |
-| `tui/` | Textual terminal interface. |
+| `solace/tui/` | Textual terminal interface. |
 | `web/` | Optional FastAPI + React/Vite interface. |
 | `tests/` | Unit and integration tests. |
 
@@ -555,3 +555,13 @@ npm run build
 ```
 
 Further documentation lives in [`docs/`](docs/).
+
+## Package distribution
+
+The package release candidate uses the distribution name
+`kanegraffiti-solace` and the terminal command `solace`. It is not published
+to PyPI yet. Do not install the unrelated `solace` project from PyPI.
+
+See the [offline installation guide](docs/offline-install.md) for USB and
+memory-card installation, and [model-free use](docs/model-free-use.md) for what
+the current general-purpose edition can and cannot guarantee.

@@ -3,7 +3,7 @@ from datetime import datetime
 
 def test_add_and_load_encrypted_entry(reload_modules):
     configuration = reload_modules["solace.configuration"]
-    journal = reload_modules["journal"]
+    journal = reload_modules["solace.journal"]
 
     config = configuration.load_config()
     cipher = configuration.get_cipher(config, password="seed")
@@ -30,7 +30,7 @@ def test_add_and_load_encrypted_entry(reload_modules):
 
 def test_export_to_markdown(reload_modules, tmp_path):
     configuration = reload_modules["solace.configuration"]
-    journal = reload_modules["journal"]
+    journal = reload_modules["solace.journal"]
 
     config = configuration.load_config()
     configuration.ensure_storage_dirs(config)
