@@ -33,22 +33,22 @@ jobs:
           done
       - name: Ruff
         run: >-
-          ruff check journal.py install.py solace/configuration.py solace/memory.py
+          ruff check solace/journal.py install.py solace/configuration.py solace/memory.py
           solace/english_editor.py solace/excel_skill.py solace/file_skill.py solace/launcher.py solace/local_llm.py
           solace/device_benchmark.py solace/project_task.py solace/termux_compat.py solace/toolkit.py solace/user_manual.py
           solace/voice_training.py solace/assistant_router.py solace/bash_task.py
-          tests tui/controllers.py main.py
+          tests solace/tui/controllers.py solace/cli.py
       - name: Flake8
         run: >-
-          flake8 journal.py install.py solace/configuration.py solace/memory.py
+          flake8 solace/journal.py install.py solace/configuration.py solace/memory.py
           solace/english_editor.py solace/excel_skill.py solace/file_skill.py solace/launcher.py solace/local_llm.py
           solace/device_benchmark.py solace/project_task.py solace/termux_compat.py solace/toolkit.py solace/user_manual.py
           solace/voice_training.py solace/assistant_router.py solace/bash_task.py
-          tests tui/controllers.py main.py
+          tests solace/tui/controllers.py solace/cli.py
       - name: Mypy
         run: >-
-          mypy journal.py solace/configuration.py solace/memory.py solace/excel_skill.py
-          solace/english_editor.py solace/file_skill.py solace/local_llm.py solace/termux_compat.py tui/controllers.py main.py
+          mypy solace/journal.py solace/configuration.py solace/memory.py solace/excel_skill.py
+          solace/english_editor.py solace/file_skill.py solace/local_llm.py solace/termux_compat.py solace/tui/controllers.py solace/cli.py
           solace/device_benchmark.py solace/project_task.py solace/toolkit.py solace/voice_training.py
           solace/assistant_router.py solace/bash_task.py
       - name: Tests

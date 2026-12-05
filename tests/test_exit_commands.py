@@ -1,8 +1,8 @@
 import pytest
 
-import main as main_module
+from solace import cli as main_module
 from solace import commands
-from tui.app import SolaceApp
+from solace.tui.app import SolaceApp
 
 
 @pytest.mark.parametrize("command", ["/end", "/exit", "end", "exit", "quit"])

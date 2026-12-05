@@ -9,9 +9,7 @@ from typing import Dict, Iterable, List, Optional
 
 from cryptography.fernet import Fernet
 
-import journal
-import mimic
-import trainer
+from solace import journal, mimic, trainer
 from solace.configuration import (
     CONFIG_PATH,
     get_cipher,

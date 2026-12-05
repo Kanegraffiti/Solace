@@ -16,7 +16,7 @@ def _entry(journal_module, text: str, *, encrypted: bool = False):
 
 
 def test_companion_grounds_conversation_in_dated_memory(reload_modules):
-    journal = reload_modules["journal"]
+    journal = reload_modules["solace.journal"]
     from solace.logic.companion import respond
 
     response = respond("deployment decision", [_entry(journal, "The deployment decision is to ship on Friday.")])
@@ -27,7 +27,7 @@ def test_companion_grounds_conversation_in_dated_memory(reload_modules):
 
 
 def test_companion_routes_python_questions_without_execution(reload_modules):
-    journal = reload_modules["journal"]
+    journal = reload_modules["solace.journal"]
     from solace.logic.companion import respond
 
     response = respond("python read a text file", [_entry(journal, "I am learning Python.")])
@@ -37,7 +37,7 @@ def test_companion_routes_python_questions_without_execution(reload_modules):
 
 
 def test_companion_never_uses_still_encrypted_content(reload_modules):
-    journal = reload_modules["journal"]
+    journal = reload_modules["solace.journal"]
     from solace.logic.companion import respond
 
     response = respond("private launch code", [_entry(journal, "private launch code is swordfish", encrypted=True)])
