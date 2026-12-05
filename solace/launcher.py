@@ -18,7 +18,35 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-from solace.termux_compat import ensure_termux_cryptography_compatible  # noqa: E402
+from solace.updater import UpdateError, update_solace  # noqa: E402
+
+
+def _run_update(args: Sequence[str]) -> int:
+    if len(args) != 1:
+        print("Usage: solace update", file=sys.stderr)
+        return 2
+    print("Checking the canonical Solace repository for updates...", flush=True)
+    try:
+        result = update_solace(PROJECT_ROOT)
+    except UpdateError as exc:
+        print(f"Solace update stopped: {exc}", file=sys.stderr)
+        return 1
+    if not result.changed:
+        print("Solace is already up to date. User data was not touched.")
+        return 0
+    print(f"Updated {result.previous_commit[:12]} → {result.current_commit[:12]}.")
+    print("Preserved user data:")
+    for path in result.preserved_data:
+        print(f"- {path}")
+    return 0
+
+
+# Keep update available when an optional module or the interactive runtime cannot load.
+if __name__ == "__main__" and sys.argv[1:2] == ["update"]:
+    raise SystemExit(_run_update(sys.argv[1:]))
+
+
+from solace.termux_compat import ensure_termux_cryptography_compatible, is_termux  # noqa: E402
 
 # Some Android 16 / current Termux combinations do not expose CPython symbols
 # globally enough for cryptography's Rust extension. Promote the active
@@ -35,17 +63,6 @@ import main as core  # noqa: E402
 from solace.assistant_router import route_request  # noqa: E402
 from solace.configuration import get_cipher, get_storage_path, save_config  # noqa: E402
 from solace.english_editor import edit_english, edit_english_file  # noqa: E402
-from solace.excel_skill import (  # noqa: E402
-    answer_excel_query,
-    create_chart,
-    create_summary,
-    formula_guide,
-    inspect_workbook,
-    known_formula_names,
-    qwen_excel_prompt,
-    search_functions,
-    set_formula,
-)
 from solace.file_skill import FileManager, human_size, parse_intent  # noqa: E402
 from solace.local_llm import run_local_model, run_qwen, runtime_status  # noqa: E402
 from solace.project_task import (  # noqa: E402
@@ -61,7 +78,6 @@ from solace.project_task import (  # noqa: E402
     validate_zip,
     wants_project_execution,
 )
-from solace.updater import UpdateError, update_solace  # noqa: E402
 from solace.user_manual import (  # noqa: E402
     MANUAL_TEXT,
     set_startup_manual,
@@ -857,8 +873,7 @@ def _excel_file(value: str) -> Optional[Path]:
     return _resolve_file_source(value.strip())
 
 
-def _show_workbook_inspection(path: Path) -> None:
-    rows = inspect_workbook(path)
+def _show_workbook_inspection(path: Path, rows: list[dict[str, object]]) -> None:
     table = Table(title=f"Workbook: {path.name}", show_lines=True)
     table.add_column("Sheet")
     table.add_column("Rows", justify="right")
@@ -880,7 +895,7 @@ def _show_workbook_inspection(path: Path) -> None:
     core.console.print(table)
 
 
-def _excel_qwen_fallback(query: str) -> None:
+def _excel_qwen_fallback(prompt: str) -> None:
     ready, message = runtime_status()
     if not ready:
         core.console.print(
@@ -894,7 +909,7 @@ def _excel_qwen_fallback(query: str) -> None:
         return
     core.console.print("[dim]Using local Qwen as Solace's Excel explanation layer.[/]")
     try:
-        run_qwen(qwen_excel_prompt(query), interactive=False)
+        run_qwen(prompt, interactive=False)
     except (KeyboardInterrupt, OSError, RuntimeError, ValueError) as exc:
         core.console.print(Panel(str(exc), title="Excel/Qwen error", border_style="red"))
 
@@ -904,13 +919,23 @@ def _handle_excel(args: str) -> None:
     if not query:
         _excel_usage()
         return
+    try:
+        from solace import excel_skill as excel
+    except (ImportError, OSError) as exc:
+        hint = (
+            "\nCheck Python’s XML library: python3 -c 'import pyexpat; print(pyexpat.EXPAT_VERSION)'"
+            if is_termux() else ""
+        )
+        core.console.print(Panel(f"{exc}{hint}", title="Excel is unavailable", border_style="yellow"))
+        return
+
     head, _, rest = query.partition(" ")
     command = head.lower()
 
     try:
         if command == "functions":
-            matches = search_functions(rest, limit=60)
-            total = len(known_formula_names())
+            matches = excel.search_functions(rest, limit=60)
+            total = len(excel.known_formula_names())
             table = Table(title=f"Excel function index · {total} known names")
             table.add_column("Function")
             for name in matches:
@@ -922,17 +947,17 @@ def _handle_excel(args: str) -> None:
             return
         if command == "formula":
             name = rest.strip().upper()
-            guide = formula_guide(name)
+            guide = excel.formula_guide(name)
             if guide:
-                answer = answer_excel_query(name)
+                answer = excel.answer_excel_query(name)
                 core.console.print(Panel(answer or guide.purpose, title="Excel formula"))
             else:
-                _excel_qwen_fallback(rest or query)
+                _excel_qwen_fallback(excel.qwen_excel_prompt(rest or query))
             return
         if command == "inspect":
             path = _excel_file(rest)
             if path is not None:
-                _show_workbook_inspection(path)
+                _show_workbook_inspection(path, excel.inspect_workbook(path))
             return
         if command == "set":
             parts = [part.strip() for part in rest.split("|")]
@@ -942,7 +967,7 @@ def _handle_excel(args: str) -> None:
             path = _excel_file(parts[0])
             if path is None:
                 return
-            output = set_formula(path, parts[1], parts[2], parts[3])
+            output = excel.set_formula(path, parts[1], parts[2], parts[3])
             core.console.print(Panel(str(output), title="Workbook copy created", border_style="green"))
             return
         if command in {"make-chart", "makechart"}:
@@ -956,7 +981,7 @@ def _handle_excel(args: str) -> None:
             if path is None:
                 return
             anchor = parts[4] if len(parts) == 5 else "H2"
-            output = create_chart(path, parts[1], parts[2], parts[3], anchor=anchor)
+            output = excel.create_chart(path, parts[1], parts[2], parts[3], anchor=anchor)
             core.console.print(Panel(str(output), title="Chart workbook created", border_style="green"))
             return
         if command == "summarize":
@@ -969,7 +994,7 @@ def _handle_excel(args: str) -> None:
             path = _excel_file(parts[0])
             if path is None:
                 return
-            output = create_summary(path, parts[1], parts[2], parts[3], parts[4])
+            output = excel.create_summary(path, parts[1], parts[2], parts[3], parts[4])
             core.console.print(
                 Panel(
                     f"Created a pivot-style summary sheet in:\n{output}\n\n"
@@ -980,11 +1005,11 @@ def _handle_excel(args: str) -> None:
             )
             return
 
-        answer = answer_excel_query(query)
+        answer = excel.answer_excel_query(query)
         if answer:
             core.console.print(Panel(answer, title="Excel"))
             return
-        _excel_qwen_fallback(query)
+        _excel_qwen_fallback(excel.qwen_excel_prompt(query))
     except (FileExistsError, FileNotFoundError, KeyError, OSError, ValueError) as exc:
         core.console.print(Panel(str(exc), title="Excel action stopped", border_style="red"))
 
@@ -1038,28 +1063,7 @@ def _is_scripted(argv: Sequence[str]) -> bool:
 def main(argv: Optional[list[str]] = None) -> int:
     args = list(sys.argv[1:] if argv is None else argv)
     if args and args[0] == "update":
-        if len(args) != 1:
-            core.console.print("[yellow]Usage: solace update[/]")
-            return 2
-        core.console.print("[cyan]Checking the canonical Solace repository for updates...[/]")
-        try:
-            result = update_solace(PROJECT_ROOT)
-        except UpdateError as exc:
-            core.console.print(Panel(str(exc), title="Solace update stopped", border_style="red"))
-            return 1
-        if not result.changed:
-            core.console.print(Panel("Solace is already up to date. User data was not touched.", title="Solace update"))
-            return 0
-        preserved = "\n".join(f"- {path}" for path in result.preserved_data)
-        core.console.print(
-            Panel(
-                f"Updated {result.previous_commit[:12]} → {result.current_commit[:12]}.\n\n"
-                f"Preserved user data:\n{preserved}",
-                title="Solace updated",
-                border_style="green",
-            )
-        )
-        return 0
+        return _run_update(args)
     _register_extensions()
     if not _is_scripted(args) and startup_manual_enabled():
         _show_manual()

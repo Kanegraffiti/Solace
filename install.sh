@@ -186,10 +186,20 @@ install_python_dependencies() {
 
         "$VENV_DIR/bin/python" - <<'PY'
 import fpdf
-import openpyxl
 import rich
 import termcolor
 import textual
+
+try:
+    import pyexpat
+except ImportError as exc:
+    import sys
+
+    print(f"Warning: Excel is unavailable because Termux Python cannot load pyexpat: {exc}", file=sys.stderr)
+    print("Check the Python and libexpat packages; Solace can still install or update.", file=sys.stderr)
+else:
+    import openpyxl
+
 print("Termux core Python dependency check passed.")
 PY
         info "Skipping optional web/voice native stacks on Termux during the core install"

@@ -36,6 +36,26 @@ Look for the assistant status and an explanation of XLOOKUP. A missing model
 is expected if you have not installed one. For backup and recovery, use
 the [journal backup guide](../README.md#backup-and-sync).
 
+### If Python cannot load Expat
+
+If you see `cannot locate symbol XML_GetCurrentLineNumber64` or `No module named
+expat`, check Python outside Solace:
+
+```bash
+env -u LD_LIBRARY_PATH python3 -c 'import pyexpat; print(pyexpat.EXPAT_VERSION)'
+```
+
+If only the clean command works, remove the conflicting library-path override
+from your shell configuration before opening Solace normally. If it fails too,
+check your Termux package sources and bring the packages into sync with
+`pkg upgrade`. See the [Termux linker guide](https://github.com/termux/termux-packages/wiki/Termux-execution-environment).
+Re-run the Python check before retrying the Excel command. Don't delete the
+journal, configuration, or virtual environment to repair the system library.
+
+If an older Solace launcher crashes before it can run `solace update`, fetch
+the fix without starting Solace: run `git pull --ff-only` on a clean `main`
+checkout, then `bash install.sh --preserve-config` from the checkout.
+
 ## Optional Termux Toolkit connection
 
 Solace automatically detects Termux Toolkit when `ttk help` works in the same
