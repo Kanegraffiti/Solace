@@ -68,7 +68,8 @@ bash install.sh
 The Termux installer deliberately does **not** ask pip to compile `cryptography`
 from source. Termux ships an Android-patched `python-cryptography` package, so
 `install.sh` uses that package and creates the project `.venv` with
-`--system-site-packages`.
+`--system-site-packages`. It uses Termux's packaged pip without attempting to
+upgrade it from PyPI.
 
 The installer also handles two current Termux edge cases:
 

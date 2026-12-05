@@ -3,26 +3,23 @@ import shutil
 import subprocess
 from pathlib import Path
 
+import pytest
+
 
 def _write_executable(path: Path, content: str) -> None:
     path.write_text(content, encoding="utf-8")
     path.chmod(0o755)
 
 
-def test_termux_refresh_uses_installed_packages_without_contacting_mirror(tmp_path):
+@pytest.mark.parametrize("fresh", [False, True])
+def test_termux_installer_uses_packaged_pip_and_skips_installed_packages(tmp_path, fresh):
     root = Path(__file__).resolve().parents[1]
     project = tmp_path / "Solace"
     (project / "solace").mkdir(parents=True)
-    (project / ".venv" / "bin").mkdir(parents=True)
     shutil.copy2(root / "install.sh", project / "install.sh")
     (project / "requirements-termux.txt").write_text("", encoding="utf-8")
     (project / "install.py").write_text("# placeholder\n", encoding="utf-8")
     (project / "solace" / "termux_compat.py").write_text("# placeholder\n", encoding="utf-8")
-    (project / ".venv" / "pyvenv.cfg").write_text(
-        "include-system-site-packages = true\n",
-        encoding="utf-8",
-    )
-
     fake_bin = tmp_path / "bin"
     fake_bin.mkdir()
     trace = tmp_path / "python-calls.txt"
@@ -32,6 +29,17 @@ def test_termux_refresh_uses_installed_packages_without_contacting_mirror(tmp_pa
         fake_python,
         """#!/usr/bin/env bash
 set -eu
+if [[ "$*" == *"install --upgrade pip"* ]]; then
+    exit 97
+fi
+if [ "${1:-}" = "-m" ] && [ "${2:-}" = "venv" ]; then
+    printf '%s\\n' "$*" >> "$SOLACE_TEST_TRACE"
+    target="${@: -1}"
+    mkdir -p "$target/bin"
+    cp "$0" "$target/bin/python"
+    printf 'include-system-site-packages = true\\n' > "$target/pyvenv.cfg"
+    exit 0
+fi
 if [ "${1:-}" = "-c" ]; then
     case "${2:-}" in
         *version_info*) printf '3.12\\n' ;;
@@ -42,7 +50,12 @@ printf '%s\\n' "$*" >> "$SOLACE_TEST_TRACE"
 exit 0
 """,
     )
-    shutil.copy2(fake_python, project / ".venv" / "bin" / "python")
+    if not fresh:
+        (project / ".venv" / "bin").mkdir(parents=True)
+        (project / ".venv" / "pyvenv.cfg").write_text(
+            "include-system-site-packages = true\n", encoding="utf-8"
+        )
+        shutil.copy2(fake_python, project / ".venv" / "bin" / "python")
     _write_executable(fake_bin / "pip3", "#!/usr/bin/env bash\nexit 0\n")
     _write_executable(
         fake_bin / "dpkg-query",
@@ -76,4 +89,7 @@ exit 0
     assert completed.returncode == 0, completed.stderr
     assert not package_trace.exists()
     assert completed.stdout.count("skipping repository download") == 2
-    assert f"{project / 'install.py'} --skip-deps --preserve-config" in trace.read_text(encoding="utf-8")
+    calls = trace.read_text(encoding="utf-8")
+    assert ("-m venv --without-pip --system-site-packages" in calls) is fresh
+    assert "pip --disable-pip-version-check install -r" in calls
+    assert f"{project / 'install.py'} --skip-deps --preserve-config" in calls

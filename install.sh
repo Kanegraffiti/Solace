@@ -158,7 +158,7 @@ create_venv() {
     if [ ! -d "$VENV_DIR" ]; then
         if is_termux; then
             info "Creating Termux virtual environment with system package access"
-            "$PYTHON_BIN" -m venv --system-site-packages "$VENV_DIR"
+            "$PYTHON_BIN" -m venv --without-pip --system-site-packages "$VENV_DIR"
         else
             info "Creating virtual environment in $VENV_DIR"
             "$PYTHON_BIN" -m venv "$VENV_DIR"
@@ -169,12 +169,11 @@ create_venv() {
 }
 
 install_python_dependencies() {
-    info "Updating pip inside the Solace virtual environment"
-    "$VENV_DIR/bin/python" -m pip install --upgrade pip
-
     if is_termux; then
+        # Keep package-manager pip rather than replacing it from PyPI.
+        info "Using Termux's packaged pip without upgrading it"
         info "Installing Termux-safe Solace CLI dependencies"
-        "$VENV_DIR/bin/python" -m pip install -r "$PROJECT_DIR/requirements-termux.txt"
+        "$VENV_DIR/bin/python" -m pip --disable-pip-version-check install -r "$PROJECT_DIR/requirements-termux.txt"
 
         if ! termux_cffi_ready "$VENV_DIR/bin/python"; then
             printf 'The Solace virtual environment cannot see Termux CFFI system packages.\n' >&2
@@ -186,15 +185,19 @@ install_python_dependencies() {
         termux_crypto_check "$VENV_DIR/bin/python"
 
         "$VENV_DIR/bin/python" - <<'PY'
-import networkx
-import nltk
+import fpdf
+import openpyxl
 import rich
+import termcolor
 import textual
 print("Termux core Python dependency check passed.")
 PY
         info "Skipping optional web/voice native stacks on Termux during the core install"
         return
     fi
+
+    info "Updating pip inside the Solace virtual environment"
+    "$VENV_DIR/bin/python" -m pip install --upgrade pip
 
     info "Installing Python dependencies"
     if [ -f "$PROJECT_DIR/requirements.txt" ]; then
