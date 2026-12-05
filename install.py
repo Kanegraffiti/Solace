@@ -18,6 +18,7 @@ import argparse
 import json
 import os
 import platform
+import shlex
 import shutil
 import subprocess
 import sys
@@ -118,6 +119,12 @@ def _launcher_dir(env_name: str) -> Path:
     return Path.home() / ".local" / "bin"
 
 
+def _launcher_shebang(env_name: str) -> str:
+    if env_name == "termux" and os.getenv("PREFIX"):
+        return f"#!{_launcher_dir(env_name) / 'bash'}\n"
+    return "#!/usr/bin/env bash\n"
+
+
 def _create_launcher(env_name: str, alias: str) -> Optional[Path]:
     bin_dir = _launcher_dir(env_name)
     try:
@@ -136,8 +143,8 @@ def _create_launcher(env_name: str, alias: str) -> Optional[Path]:
 
     launcher = bin_dir / alias
     launcher.write_text(
-        "#!/usr/bin/env bash\n"
-        f'exec "{python_exe}" "{target}" "$@"\n',
+        _launcher_shebang(env_name)
+        + f'exec {shlex.quote(python_exe)} {shlex.quote(str(target))} "$@"\n',
         encoding="utf-8",
     )
     launcher.chmod(0o755)
@@ -153,8 +160,8 @@ def _create_qwen_launcher(env_name: str) -> Optional[Path]:
     launcher = bin_dir / "qwen"
     try:
         launcher.write_text(
-            "#!/data/data/com.termux/files/usr/bin/bash\n"
-            f'exec bash "{script}" "$@"\n',
+            _launcher_shebang(env_name)
+            + f'exec bash {shlex.quote(str(script))} "$@"\n',
             encoding="utf-8",
         )
         launcher.chmod(0o700)

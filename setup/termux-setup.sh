@@ -1,8 +1,6 @@
-#!/bin/bash
-# Basic Termux setup for Solace
+#!/usr/bin/env bash
+# Install the Termux prerequisites before running Solace's main installer.
+set -euo pipefail
 
-pkg update -y
-pkg install -y python git espeak portaudio ffmpeg
-
-echo "System packages installed. You can now run bash setup/install.sh"
-
+pkg install -y git python
+echo 'From the Solace directory, run: bash install.sh'

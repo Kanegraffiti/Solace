@@ -58,3 +58,17 @@ def test_normal_install_still_runs_password_onboarding(monkeypatch, tmp_path):
     installer._initialise_config("solace")
 
     assert password_calls == [existing]
+
+
+def test_termux_launchers_use_bash_from_active_prefix(monkeypatch, tmp_path):
+    installer = _load_installer()
+    prefix = tmp_path / "termux-prefix"
+    monkeypatch.setenv("PREFIX", str(prefix))
+    monkeypatch.setattr(installer, "PROJECT_ROOT", tmp_path / "source with spaces")
+
+    solace = installer._create_launcher("termux", "solace")
+    assert solace == prefix / "bin" / "solace"
+    qwen = installer._create_qwen_launcher("termux")
+    assert qwen == prefix / "bin" / "qwen"
+    for launcher in (solace, qwen):
+        assert launcher.read_text(encoding="utf-8").splitlines()[0] == f"#!{prefix / 'bin' / 'bash'}"

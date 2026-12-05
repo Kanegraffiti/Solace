@@ -16,7 +16,7 @@ def test_termux_core_requirements_avoid_native_crypto_build():
     names = _dependency_names(requirements)
 
     assert "cryptography" not in names
-    assert {"rich", "textual", "networkx", "nltk", "fpdf"}.issubset(names)
+    assert {"rich", "textual", "openpyxl", "fpdf", "termcolor"}.issubset(names)
 
 
 def test_termux_core_requirements_skip_optional_native_stacks():
@@ -27,6 +27,7 @@ def test_termux_core_requirements_skip_optional_native_stacks():
     assert "speechrecognition" not in names
     assert "pocketsphinx" not in names
     assert "uvicorn" not in names
+    assert not names.intersection({"nltk", "networkx", "regex"})
 
 
 def test_termux_installer_sets_up_pip_before_cryptography():

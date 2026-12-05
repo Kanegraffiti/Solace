@@ -7,8 +7,7 @@
 # Web-server and voice stacks remain optional on Android because some of their
 # transitive native dependencies may require unsupported or expensive source
 # builds on-device.
-networkx
-nltk
+# Core CLI does not use NLTK or NetworkX. Avoid pulling in NLTK's compiled regex dependency.
 openpyxl
 rich
 textual
