@@ -57,7 +57,6 @@ DEFAULT_CONFIG: Dict[str, Any] = {
         "enabled": False,
         "backend": "local",
         "dry_run": True,
-        "restore_point": True,
         "local": {
             "path": str(STORAGE_DIR / "backups"),
         },

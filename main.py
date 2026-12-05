@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import argparse
 import shlex
-import shutil
 import sys
 from collections.abc import Iterable, Iterator
 from contextlib import contextmanager
@@ -254,7 +253,6 @@ def _handle_backup(args: str) -> None:
     tokens = args.split()
     dry_run = "--dry-run" in tokens or "-n" in tokens
     allow_overwrite = "--force" in tokens or "-f" in tokens
-    include_restore = "--no-restore" not in tokens
     with console.status("Packaging encrypted journal archive..."):
         try:
             result = sync_service.perform_sync(
@@ -262,7 +260,6 @@ def _handle_backup(args: str) -> None:
                 backend="local",
                 cipher=SESSION_CIPHER,
                 password=SESSION_PASSWORD,
-                include_restore_point=include_restore,
                 allow_overwrite=allow_overwrite,
                 dry_run=dry_run,
             )
@@ -273,7 +270,6 @@ def _handle_backup(args: str) -> None:
                     backend="local",
                     cipher=SESSION_CIPHER,
                     password=SESSION_PASSWORD,
-                    include_restore_point=include_restore,
                     allow_overwrite=True,
                     dry_run=dry_run,
                 )
@@ -289,7 +285,7 @@ def _handle_backup(args: str) -> None:
         return
     console.print(
         Panel(
-            f"Backup saved at {result.archive}. Copy {CONFIG_PATH} alongside it to preserve keys.",
+            f"Backup saved at {result.archive}. Keep a separate, secure copy of {CONFIG_PATH} to recover this backup.",
             title="Backup",
         )
     )
@@ -300,7 +296,6 @@ def _handle_sync(args: str) -> None:
     backend = None
     allow_overwrite = "--force" in tokens or "-f" in tokens
     dry_run = "--dry-run" in tokens or "-n" in tokens
-    include_restore = "--no-restore" not in tokens
     for token in tokens:
         if token in sync_service.SUPPORTED_BACKENDS:
             backend = token
@@ -313,7 +308,6 @@ def _handle_sync(args: str) -> None:
                 backend=backend,
                 cipher=SESSION_CIPHER,
                 password=SESSION_PASSWORD,
-                include_restore_point=include_restore,
                 allow_overwrite=allow_overwrite,
                 dry_run=dry_run,
             )
@@ -324,7 +318,6 @@ def _handle_sync(args: str) -> None:
                     backend=backend,
                     cipher=SESSION_CIPHER,
                     password=SESSION_PASSWORD,
-                    include_restore_point=include_restore,
                     allow_overwrite=True,
                     dry_run=dry_run,
                 )
@@ -342,8 +335,10 @@ def _handle_sync(args: str) -> None:
     if result.dry_run:
         console.print(Panel(f"Dry run complete. Data would sync to {destination}.", title="Sync"))
         return
-    restore_label = "yes" if include_restore else "no"
-    message = f"Journal synced via {result.backend}. Restore point included: {restore_label}.\nTarget: {destination}"
+    message = (
+        f"Journal synced via {result.backend}. Keep your original configuration separately for recovery."
+        f"\nTarget: {destination}"
+    )
     console.print(Panel(message, title="Sync"))
 
 
@@ -539,13 +534,21 @@ def _handle_settings(args: str) -> None:
     if subcommand == "backup":
         _handle_backup(" ".join(parts[1:]))
         return
-    if subcommand == "restore" and len(parts) > 1:
-        archive = Path(parts[1]).expanduser()
-        if not archive.exists():
-            console.print("[red]Archive not found.[/]")
+    if subcommand == "restore":
+        try:
+            restore_args = shlex.split(args)
+            if len(restore_args) != 2:
+                raise ValueError('Usage: /settings restore "<archive>"')
+            sync_service.restore_journal(
+                Path(restore_args[1]).expanduser(),
+                CONFIG,
+                cipher=SESSION_CIPHER,
+                password=SESSION_PASSWORD,
+            )
+        except (ValueError, OSError) as exc:
+            console.print(f"[red]Restore failed:[/] {exc}")
             return
-        shutil.unpack_archive(str(archive), get_storage_path(CONFIG, "root"))
-        console.print("[green]Backup restored. Restart Solace to reload data.[/]")
+        console.print("[green]Journal restored. Restart Solace to reload it.[/]")
         return
     if subcommand == "info":
         info = settings_controller.info()
@@ -583,7 +586,7 @@ def _handle_help(_: str) -> None:
     table.add_row("/search <query>", "Search indexed memories")
     table.add_row("/summarize [week|month]", "Summarize recent entries into recaps")
     table.add_row("/export [format] [path]", "Export entries to Markdown or PDF")
-    table.add_row("/backup", "Create an encrypted restore point locally")
+    table.add_row("/backup", "Create an encrypted journal backup locally")
     table.add_row("/sync [backend]", "Send an encrypted archive to a configured backend")
     table.add_row("/teach <language>", "Add a training snippet manually")
     table.add_row("/remember <language> <query>", "Recall training notes")

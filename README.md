@@ -480,10 +480,23 @@ features remain opt-in.
 
 ## Backup and sync
 
-Backups contain an encrypted journal payload. By default they also include a
-plain-text restore copy and configuration for recovery. Use `--no-restore` if
-the archive must not contain that restore copy, and protect backup files
-accordingly.
+New local backups and sync archives contain an encrypted journal and minimal
+metadata, not journal entries or configuration as separate files. An old
+`sync.restore_point` setting cannot re-enable those files. Existing archives
+are not changed by an update; if you previously shared one with bundled
+recovery files, treat it as sensitive.
+
+Keep a separate, secure copy of the original `~/.solaceconfig.json` and remember
+the matching password if one was enabled. The archive alone cannot recover your
+journal. Store that configuration away from any location where you share or
+sync backups. On a new device, preserve the original encryption settings but
+check that the config's storage paths point to the new device.
+
+With the original configuration in use and an empty journal, run
+`/settings restore "/path/to/backup.zip"` and restart Solace. The command reads
+only the encrypted journal member, including from older Solace backup ZIPs, and
+refuses to overwrite an existing non-empty journal. It does not restore settings,
+training data, or other files.
 
 S3 sync requires `boto3`; WebDAV uses Python's standard library. Configure and
 test remote backends with dry-run settings before a real upload.

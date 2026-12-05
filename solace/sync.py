@@ -4,12 +4,16 @@ from __future__ import annotations
 
 import base64
 import json
+import os
 import shutil
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
+from tempfile import NamedTemporaryFile
 from typing import Dict, Optional
-from zipfile import ZIP_DEFLATED, ZipFile
+from zipfile import ZIP_DEFLATED, BadZipFile, ZipFile
+
+from cryptography.fernet import InvalidToken
 
 from solace.configuration import get_cipher, get_storage_path, load_config
 
@@ -60,19 +64,11 @@ def package_journal(
     *,
     cipher=None,
     password: Optional[str] = None,
-    include_restore_point: bool = True,
     dry_run: bool = False,
 ) -> Path:
-    """Package the journal into an encrypted zip archive.
-
-    The archive always contains an encrypted ``journal.enc`` payload and a
-    ``metadata.json`` descriptor.  When ``include_restore_point`` is true a
-    plain-text copy of the original ``entries.json`` is stored alongside so
-    that users can recover even if keys change.
-    """
+    """Package journal data without bundling configuration or recovery keys."""
 
     config = config or load_config()
-    sync_cfg = _sync_config(config)
     entries_path = get_storage_path(config, "journal") / "entries.json"
     entries_path.parent.mkdir(parents=True, exist_ok=True)
     if not entries_path.exists():
@@ -91,18 +87,60 @@ def package_journal(
 
     metadata = {
         "timestamp": datetime.utcnow().isoformat(timespec="seconds") + "Z",
-        "source": str(entries_path),
         "config_version": config.get("version", "2.0"),
-        "backend": sync_cfg.get("backend", "local"),
     }
 
     with ZipFile(archive_path, mode="w", compression=ZIP_DEFLATED) as archive:
         archive.writestr("journal.enc", encrypted_payload)
         archive.writestr("metadata.json", json.dumps(metadata, indent=2))
-        if include_restore_point:
-            archive.writestr("entries.json", entries_path.read_text(encoding="utf-8"))
-            archive.writestr("config.json", json.dumps(config, indent=2))
     return archive_path
+
+
+def restore_journal(
+    archive: Path,
+    config: Dict[str, object],
+    *,
+    cipher=None,
+    password: Optional[str] = None,
+) -> None:
+    """Restore the authenticated payload into an empty journal without extracting the ZIP."""
+
+    cipher = _ensure_cipher(config, cipher, password)
+    try:
+        with ZipFile(archive) as bundle:
+            payload = cipher.decrypt(bundle.read("journal.enc"))
+    except InvalidToken as exc:
+        raise ValueError("Cannot decrypt this backup. Use the original configuration and password.") from exc
+    except (BadZipFile, KeyError) as exc:
+        raise ValueError("Not a valid Solace journal backup.") from exc
+
+    try:
+        entries = json.loads(payload)
+    except (UnicodeError, ValueError) as exc:
+        raise ValueError("Invalid journal data in backup.") from exc
+    if not isinstance(entries, list) or any(not isinstance(entry, dict) for entry in entries):
+        raise ValueError("Invalid journal data in backup.")
+
+    target = get_storage_path(config, "journal") / "entries.json"
+    if target.is_symlink():
+        raise ValueError("Cannot restore into a journal file that is a symbolic link.")
+    if target.exists():
+        try:
+            empty = json.loads(target.read_bytes()) == []
+        except (UnicodeError, ValueError):
+            empty = False
+        if not empty:
+            raise ValueError("Your journal is not empty. Move it somewhere safe before restoring.")
+
+    target.parent.mkdir(parents=True, exist_ok=True)
+    temp = NamedTemporaryFile(dir=target.parent, delete=False)
+    staged = Path(temp.name)
+    try:
+        with temp:
+            temp.write(payload)
+        os.replace(staged, target)
+    finally:
+        staged.unlink(missing_ok=True)
 
 
 def _local_destination(config: Dict[str, object], archive: Path) -> Path:
@@ -204,7 +242,6 @@ def perform_sync(
     backend: Optional[str] = None,
     cipher=None,
     password: Optional[str] = None,
-    include_restore_point: bool = True,
     allow_overwrite: bool = False,
     dry_run: bool = False,
 ) -> SyncResult:
@@ -216,14 +253,12 @@ def perform_sync(
     if backend not in SUPPORTED_BACKENDS:
         raise SyncConfigurationError(f"Unsupported backend: {backend}")
 
-    include_restore_point = bool(include_restore_point and sync_cfg.get("restore_point", True))
     dry_run = bool(dry_run or sync_cfg.get("dry_run", False))
 
     archive = package_journal(
         config,
         cipher=cipher,
         password=password,
-        include_restore_point=include_restore_point,
         dry_run=dry_run,
     )
 
@@ -246,5 +281,6 @@ __all__ = [
     "SyncConfigurationError",
     "SyncResult",
     "package_journal",
+    "restore_journal",
     "perform_sync",
 ]
