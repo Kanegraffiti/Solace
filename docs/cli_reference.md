@@ -13,7 +13,7 @@ checkout and refreshes its disposable environment without changing user data.
 | `/quote [text]` | Save an inspirational quote. |
 | `/search <query>` | Search entries with fuzzy matching across content and tags. |
 | `/export [markdown|pdf] [path]` | Export all entries to Markdown or PDF. |
-| `/backup [--dry-run]` | Create an encrypted local archive with an optional restore point. |
+| `/backup [--dry-run]` | Create an encrypted local archive without bundling recovery keys. |
 | `/sync [backend] [--dry-run]` | Send the encrypted archive to the configured backend (local, s3 or webdav). |
 | `/teach <language> [text]` | Store a code/example snippet manually. |
 | `/remember <language> <query>` | Retrieve stored snippets matching the query. |
