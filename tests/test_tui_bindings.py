@@ -4,7 +4,7 @@ Textual validates application bindings while the App subclass is created, so
 simply importing tui.app catches malformed key specifications such as `ctrl+,`.
 """
 
-from tui.app import SolaceApp
+from solace.tui.app import SolaceApp
 
 
 def test_solace_app_imports_with_valid_bindings():

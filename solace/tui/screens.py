@@ -10,7 +10,7 @@ from textual.message import Message
 from textual.screen import Screen
 from textual.widgets import Button, Footer, Header, Input, Label, ListItem, ListView, Static, Switch, TextArea
 
-from tui.controllers import JournalController, SettingsController
+from solace.tui.controllers import JournalController, SettingsController
 
 
 class JournalListScreen(Screen):

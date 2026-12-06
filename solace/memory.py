@@ -8,7 +8,7 @@ from datetime import datetime
 from difflib import SequenceMatcher
 from typing import Iterable, List
 
-from journal import JournalEntry
+from solace.journal import JournalEntry
 
 MONTH_MAP = {
     "january": 1,

@@ -13,7 +13,7 @@ def build_entry(journal_module, content: str, date: str, tags=None):
 
 
 def test_search_matches_text_and_tags(reload_modules):
-    journal = reload_modules["journal"]
+    journal = reload_modules["solace.journal"]
     memory = reload_modules["solace.memory"]
 
     entries = [
@@ -31,7 +31,7 @@ def test_search_matches_text_and_tags(reload_modules):
 
 
 def test_search_prioritises_date_hint(reload_modules):
-    journal = reload_modules["journal"]
+    journal = reload_modules["solace.journal"]
     memory = reload_modules["solace.memory"]
 
     entries = [

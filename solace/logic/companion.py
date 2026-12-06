@@ -10,7 +10,7 @@ import re
 from dataclasses import dataclass
 from typing import Sequence
 
-from journal import JournalEntry
+from solace.journal import JournalEntry
 from solace.logic import bash_intel, python_intel
 from solace.logic.converse import ConversationState, offline_reply
 from solace.memory import search_entries

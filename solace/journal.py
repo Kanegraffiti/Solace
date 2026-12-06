@@ -161,7 +161,7 @@ def export_entries(
         try:
             from fpdf import FPDF
         except Exception as exc:  # noqa: BLE001 - surface missing optional dep
-            raise RuntimeError("PDF export requires the 'fpdf' package") from exc
+            raise RuntimeError("PDF export requires the optional PDF dependency") from exc
 
         pdf = FPDF()
         pdf.set_auto_page_break(auto=True, margin=15)

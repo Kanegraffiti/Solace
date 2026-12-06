@@ -25,7 +25,7 @@ def reload_modules(temp_home):
 
     module_names = [
         "solace.configuration",
-        "journal",
+        "solace.journal",
         "solace.memory",
     ]
     for name in module_names:
@@ -46,16 +46,16 @@ def main_module(temp_home, reload_modules):
     if str(project_root) not in sys.path:
         sys.path.insert(0, str(project_root))
 
-    sys.modules.pop("main", None)
-    sys.modules.pop("tui", None)
-    sys.modules.pop("tui.app", None)
+    sys.modules.pop("solace.cli", None)
+    sys.modules.pop("solace.tui", None)
+    sys.modules.pop("solace.tui.app", None)
     sys.modules.pop("solace.logic.bash_intel", None)
 
-    dummy_package = types.ModuleType("tui")
-    dummy_package.__path__ = [str(project_root / "tui")]
-    sys.modules["tui"] = dummy_package
+    dummy_package = types.ModuleType("solace.tui")
+    dummy_package.__path__ = [str(project_root / "solace" / "tui")]
+    sys.modules["solace.tui"] = dummy_package
 
-    dummy_app = types.ModuleType("tui.app")
+    dummy_app = types.ModuleType("solace.tui.app")
 
     class _PlaceholderApp:  # noqa: D401 - helper for tests only
         """Minimal stand-in for the Textual UI."""
@@ -67,6 +67,6 @@ def main_module(temp_home, reload_modules):
             return None
 
     dummy_app.SolaceApp = _PlaceholderApp
-    sys.modules["tui.app"] = dummy_app
+    sys.modules["solace.tui.app"] = dummy_app
 
-    return importlib.import_module("main")
+    return importlib.import_module("solace.cli")

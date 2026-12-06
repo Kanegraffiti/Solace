@@ -10,3 +10,8 @@ node_modules/
 web/frontend/dist/
 web/frontend/.vite/
 .DS_Store
+build/
+dist/
+*.egg-info/
+
+/Solace-Offline/

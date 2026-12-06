@@ -7,8 +7,8 @@ from typing import Optional
 from textual.app import App
 from textual.binding import Binding
 
-from tui.controllers import JournalController, MimicController, SettingsController, TrainerController
-from tui.screens import EntryDetailScreen, JournalListScreen, SearchScreen, SettingsScreen
+from solace.tui.controllers import JournalController, MimicController, SettingsController, TrainerController
+from solace.tui.screens import EntryDetailScreen, JournalListScreen, SearchScreen, SettingsScreen
 
 
 class SolaceApp(App):

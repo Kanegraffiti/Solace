@@ -1,3 +1,46 @@
+[build-system]
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "kanegraffiti-solace"
+version = "0.1.0"
+description = "An offline-first terminal companion for journaling, coding and everyday work"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.9"
+authors = [{name = "Kanegraffiti"}]
+classifiers = [
+  "Environment :: Console",
+  "Programming Language :: Python :: 3",
+]
+dependencies = [
+  "cryptography>=41",
+  "openpyxl>=3.1",
+  "rich>=13",
+  "termcolor>=2",
+  "textual>=0.50",
+]
+
+[project.optional-dependencies]
+pdf = ["fpdf2>=2.7"]
+
+[project.scripts]
+solace = "solace.entry:main"
+
+[project.urls]
+Repository = "https://github.com/Kanegraffiti/Solace"
+Issues = "https://github.com/Kanegraffiti/Solace/issues"
+
+[tool.setuptools.packages.find]
+include = ["solace", "solace.*"]
+exclude = ["solace.nano_vllm", "solace.nano_vllm.*"]
+namespaces = false
+
+[tool.setuptools.package-data]
+solace = ["knowledge/programming/*/*.json", "knowledge/programming/*/*.md"]
+
 [tool.ruff]
 line-length = 120
 src = ["."]
