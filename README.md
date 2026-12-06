@@ -558,9 +558,13 @@ Further documentation lives in [`docs/`](docs/).
 
 ## Package distribution
 
-The package release candidate uses the distribution name
-`kanegraffiti-solace` and the terminal command `solace`. It is not published
-to PyPI yet. Do not install the unrelated `solace` project from PyPI.
+The distribution name is `kanegraffiti-solace` and the terminal command is
+`solace`. When the [Solace PyPI release](https://pypi.org/project/kanegraffiti-solace/)
+is available, install it with `pipx install kanegraffiti-solace`. Do not
+install the unrelated `solace` project from PyPI.
+
+Solace is released under the [MIT License](LICENSE). Dependencies retain
+their own licenses.
 
 See the [offline installation guide](docs/offline-install.md) for USB and
 memory-card installation, and [model-free use](docs/model-free-use.md) for what
