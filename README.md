@@ -10,10 +10,10 @@ manager, encryption, and local Qwen integration do not require a hosted AI
 service. Qwen is used as an explanation/reasoning layer where useful; it does
 not receive unrestricted shell execution.
 
-> **Already installed?** Update Solace directly from the terminal with
-> `solace update`. The command safely fast-forwards from the canonical GitHub
-> repository, refreshes the application environment, and preserves your local
-> configuration and user data.
+> **Already installed?** Run `solace update`. For a PyPI install in pipx or a
+> Python virtual environment, it upgrades the installed package. For a Git
+> checkout installed with `install.sh`, it safely fast-forwards the canonical
+> checkout and refreshes its environment. Both preserve local settings and data.
 
 ## What Solace does
 
@@ -55,6 +55,18 @@ Optional components add their own requirements:
 - platform audio libraries for voice features
 - Termux + about 1.12 GB for the recommended Qwen GGUF, plus llama.cpp build
   files, if you enable local Qwen
+
+## Install from PyPI
+
+```bash
+pipx install kanegraffiti-solace
+solace update
+```
+
+You can also install with `python -m pip install kanegraffiti-solace` inside an
+activated virtual environment. Updates need internet access. For a system
+Python, editable install, or locally sourced package, use the original
+installer instead. The Termux installer remains the recommended route on Android.
 
 ## Install in Termux
 

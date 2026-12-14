@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "kanegraffiti-solace"
-version = "0.1.0"
+version = "0.1.1"
 description = "An offline-first terminal companion for journaling, coding and everyday work"
 readme = "README.md"
 license = "MIT"
