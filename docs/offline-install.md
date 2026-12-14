@@ -48,7 +48,7 @@ Solace source checkout, install the Python `build` tool and run:
 
 ```sh
 python -m build
-python scripts/build-offline-kit.py dist/kanegraffiti_solace-0.1.0-py3-none-any.whl Solace-Offline
+python scripts/build-offline-kit.py dist/kanegraffiti_solace-0.1.1-py3-none-any.whl Solace-Offline
 ```
 
 The script stops if a dependency has no compatible wheel. On Termux where
