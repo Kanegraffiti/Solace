@@ -17,9 +17,9 @@ def main() -> int:
         if len(args) != 1:
             print("Usage: solace update", file=sys.stderr)
             return 2
-        print(f"Upgrade from the same installer: pipx upgrade {DISTRIBUTION}")
-        print(f"For pip: python -m pip install --upgrade {DISTRIBUTION}")
-        return 0
+        from solace.package_update import update_package
+
+        return update_package(DISTRIBUTION)
     from solace.launcher import main as launch
 
     return launch(args)
