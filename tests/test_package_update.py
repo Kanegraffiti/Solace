@@ -1,5 +1,7 @@
 import json
 import os
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from unittest import TestCase
 from unittest.mock import Mock, patch
 
@@ -10,9 +12,6 @@ NAME = "kanegraffiti-solace"
 
 class PackageUpdateTests(TestCase):
     def setUp(self):
-        from tempfile import TemporaryDirectory
-        from pathlib import Path
-
         tmp = TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name)
