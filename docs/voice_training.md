@@ -13,8 +13,8 @@ first stage does not change Solace's replies yet.
    language. Choose `remove`, `redacted`, `keep`, `edit`, or `cancel` for each flagged message.
 5. Review the aggregate summary and explicitly approve encrypted storage.
 
-The source transcript is read locally, is never modified, and is never copied into Solace. Scripted command mode
-refuses imports because it cannot provide human review.
+The source transcript is read locally, is never modified, and is never copied into Solace. Runs using
+`--accept-defaults` refuse imports because they cannot provide human review.
 
 ## Privacy boundary
 
