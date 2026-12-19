@@ -44,12 +44,18 @@ Use `python -m solace` with the chosen interpreter to avoid PATH differences.
 ## Prepare a kit on a connected machine
 
 Build on a machine (or runner) matching the offline destination. From the
-Solace source checkout, install the Python `build` tool and run:
+Solace source checkout, use a virtual environment and run:
 
 ```sh
+python -m pip install build
 python -m build
 python scripts/build-offline-kit.py dist/kanegraffiti_solace-0.1.1-py3-none-any.whl Solace-Offline
+python scripts/check-offline-kit.py Solace-Offline
 ```
+
+Use the actual wheel filename produced by your build if the version differs.
+The final command checks the kit in a fresh environment using `--no-index`
+and runs basic CLI smoke tests.
 
 The script stops if a dependency has no compatible wheel. On Termux where
 native wheels may not be available, provision the matching packages from

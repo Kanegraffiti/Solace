@@ -6,7 +6,9 @@ This document outlines the current project structure and suggests starting point
 
 ```
 README.md
-solace/cli.py                        # interactive CLI entry point
+solace/entry.py                      # PyPI console and python -m solace entry point
+solace/launcher.py                   # Git launcher and extended Rich commands
+solace/cli.py                        # core command handlers and CLI/TUI dispatch
 solace/journal.py                           # journal storage helpers
 solace/mimic.py                             # rule-based conversational replies
 solace/trainer.py                           # training snippet manager
@@ -33,9 +35,26 @@ Solace persists user data outside the repository in `~/.solace/` and keeps confi
 
 ## Running the app during development
 
-1. Create a virtual environment and install dependencies from `requirements.txt` (and `requirements-extra.txt` if you need voice features).
-2. Run `python install.py --skip-deps` to create a launcher and initial config without reinstalling packages, or execute `python main.py` directly while developing.
-3. Use `/help` inside the program to see available commands.
+From the source checkout on Linux or macOS:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -e '.[pdf]' -r requirements-dev.txt
+python -m solace --accept-defaults -c "/assist status" -c "/excel XLOOKUP"
+python -m pytest -q
+```
+
+Use `python solace/launcher.py` if you are testing the checkout launch path
+specifically. Use `/help` for the complete in-app list. The editable-package
+installation is for development; `solace update` refuses to replace it from
+PyPI. Use Git to update your checkout and keep separate test data when
+experimenting. Termux uses [its own setup](termux_setup.md) for native
+dependencies.
+
+The package's core requirements are in `pyproject.toml`. The broader
+`requirements.txt` and `requirements-extra.txt` are for checkout features such
+as the optional web/audio stack, not requirements for starting the PyPI CLI.
 
 ## Bash intelligence architecture
 
@@ -54,7 +73,7 @@ This design intentionally avoids network calls and heavyweight dependencies, and
 
 ## Extending Solace
 
-New commands are registered inside `solace/cli.py` by adding to the `COMMANDS` mapping. Each command handler receives the raw argument string and can call into helper modules (journal, trainer, mimic, bash_intel, etc.). Keep handlers focused on user interaction and move reusable logic into dedicated modules so they can be tested independently.
+Core commands are registered in the `COMMANDS` mapping in `solace/cli.py`. Extended CLI commands are registered in `solace/launcher.py`. Each command handler receives the raw argument string and can call into helper modules (journal, trainer, mimic, bash_intel, etc.). Keep handlers focused on user interaction and move reusable logic into dedicated modules so they can be tested independently.
 
 When adding new storage requirements, update `solace.configuration.DEFAULT_CONFIG` so directories are created automatically and the config file documents their purpose.
 

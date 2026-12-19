@@ -40,12 +40,18 @@ not receive unrestricted shell execution.
 - **Scriptable terminal workflow:** `solace` works from any directory and still
   supports `-c`, `--command-file`, and the Textual TUI.
 
+## Documentation
+
+New to Solace? Open the [documentation index](docs/README.md) or take the
+[first-session walkthrough](docs/user_guide.md). For precise command syntax,
+examples, and what each command can change or run, see the
+[CLI reference](docs/cli_reference.md).
+
 ## Requirements
 
-Core Solace requires:
-
-- Python 3.9+
-- Git
+Core Solace requires Python 3.9+ and its Python dependencies. Git is only
+required for the source-checkout route, including the recommended Termux
+install.
 
 `openpyxl` is installed with the core dependencies for Excel workbook support.
 
@@ -60,13 +66,24 @@ Optional components add their own requirements:
 
 ```bash
 pipx install kanegraffiti-solace
-solace update
+solace --version
+solace
 ```
 
 You can also install with `python -m pip install kanegraffiti-solace` inside an
 activated virtual environment. Updates need internet access. For a system
 Python, editable install, or locally sourced package, use the original
 installer instead. The Termux installer remains the recommended route on Android.
+
+For an existing PyPI install on 0.1.0, upgrade once with
+`pipx upgrade kanegraffiti-solace` or with
+`python -m pip install --upgrade kanegraffiti-solace` in the original virtual
+environment. The `solace update` package command is available starting with
+0.1.1. For PDF export on PyPI, install the `pdf` extra:
+`pipx install 'kanegraffiti-solace[pdf]'` (or install the same extra in your venv).
+
+For installation from removable storage, use a
+[platform-matched offline kit](docs/offline-install.md), not only the source ZIP.
 
 ## Install in Termux
 
@@ -140,12 +157,12 @@ the disposable `.venv`, dependencies, and launchers through `install.sh`.
 Configuration, journals, training data, trash, file history, local models, and
 the llama.cpp checkout remain outside the files replaced by Git.
 
-The manual equivalent remains:
+If an older launcher crashes before it can run the updater, recover from a clean, canonical checkout:
 
 ```bash
 cd ~/Solace
-git pull
-bash install.sh
+git pull --ff-only
+bash install.sh --preserve-config
 ```
 
 You can also refresh only launchers/configuration:
@@ -241,7 +258,9 @@ formula count, Excel Tables, charts, and existing pivots.
 ```
 
 Workbook-changing Excel commands create a **new copy** such as
-`sales-formula.xlsx`; the source workbook is not silently overwritten.
+`sales-formula.xlsx`; the source workbook is not overwritten. Solace writes the formula but does
+not calculate it. Open the copy in a spreadsheet application to recalculate
+and check the result.
 
 ### Create a chart
 
@@ -287,7 +306,7 @@ If several files match, it shows numbered choices. If nothing matches, it asks
 for an exact path, so the original high-level action can continue without being
 retyped.
 
-Scripted/non-interactive mode never auto-confirms file-changing operations.
+`--accept-defaults` does not auto-confirm file-manager mutations.
 
 ### Safe delete and restore
 
@@ -461,8 +480,10 @@ solace --accept-defaults \
 solace --accept-defaults --command-file commands.txt
 ```
 
-The startup manual is suppressed during scripted use. File-changing actions
-also refuse to auto-confirm in scripted mode.
+The startup manual is suppressed during scripted use. With
+`--accept-defaults`, confirmation-gated operations decline rather than
+assuming consent. Some commands can still write files, run tools or contact
+the network. See [scripted use and its boundaries](docs/cli_reference.md#shell-commands).
 
 ## Textual TUI
 
@@ -481,7 +502,7 @@ Primary local paths include:
 - `~/.solace/cache/` — generated/cache files
 - `~/.solace/trash/` — recoverable file deletions performed through `/file`
 - `~/.solace/file-history.jsonl` — file-manager transaction history
-- `~/.solace/session.log` — short command/session activity log
+- `~/.solace/session.log` — plaintext activity log that can include entry or prompt excerpts
 
 Journal content is encrypted by default. Keep a safe copy of
 `~/.solaceconfig.json`; losing its key material can make encrypted data
@@ -489,7 +510,10 @@ unrecoverable.
 
 Local Qwen runs on the device through llama.cpp and does not require an OpenAI,
 Gemini, or other hosted-model API key. S3/WebDAV and other network-capable
-features remain opt-in.
+features remain opt-in. The `/assist ai off` policy is not a global model
+switch: direct `/qwen` and unsupported Excel questions can still use an
+available configured model. See [model-free use](docs/model-free-use.md)
+and [local data and privacy](docs/overview.md#where-local-data-lives).
 
 ## Backup and sync
 
@@ -566,13 +590,13 @@ npm install
 npm run build
 ```
 
-Further documentation lives in [`docs/`](docs/).
+Further documentation lives in the [documentation index](docs/README.md).
 
 ## Package distribution
 
 The distribution name is `kanegraffiti-solace` and the terminal command is
-`solace`. When the [Solace PyPI release](https://pypi.org/project/kanegraffiti-solace/)
-is available, install it with `pipx install kanegraffiti-solace`. Do not
+`solace`. Install the [published package](https://pypi.org/project/kanegraffiti-solace/)
+with `pipx install kanegraffiti-solace`. Do not
 install the unrelated `solace` project from PyPI.
 
 Solace is released under the [MIT License](LICENSE). Dependencies retain
