@@ -161,6 +161,18 @@ def _assistant_policy() -> str:
 
 def _handle_assist(args: str) -> None:
     request = args.strip()
+    if request.casefold() in {"help", "skills"}:
+        table = Table(title="Offline assistant examples")
+        table.add_column("Try")
+        table.add_column("Uses")
+        table.add_row("/assist fix grammar: I has notes", "Bundled English editor")
+        table.add_row("/assist search my journal for Lagos", "Search your local diary and notes")
+        table.add_row("/assist show my weekly journal recap", "Recent extractive recaps from your entries")
+        table.add_row("/assist explain Bash pipes", "Bundled Bash reference")
+        table.add_row("/assist make an Excel formula for totals", "Local Excel guide when the question is covered")
+        core.console.print(table)
+        core.console.print("These examples do not require a model. Use /assist status to check your fallback policy.")
+        return
     if request.casefold() == "status":
         ready, message = runtime_status()
         core.console.print(
@@ -1025,6 +1037,7 @@ def _extended_help(_: str) -> None:
     table.add_row("/assist <request>", "Route a request to a deterministic skill before optional local AI")
     table.add_row("/assist ai <off|ask|auto>", "Control whether the assistant may use a local model")
     table.add_row("/assist status", "Show assistant policy and local-model readiness")
+    table.add_row("/assist skills", "See examples of supported offline requests")
     table.add_row("/excel <question>", "Excel formulas, PivotTables, charts, errors and workbook tools")
     table.add_row("/file <request>", "Safely find/copy/move/rename/trash/restore user files")
     table.add_row("/file history", "Show file operations performed by Solace")
