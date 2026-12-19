@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="The Solace handbook: installation, Termux, offline workflows and CLI reference.">
+<title>First session · Solace</title><link rel="icon" href="mark.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css"></head>
+<body><a class="skip" href="#main">Skip to content</a>
+<header class="top"><div><a class="brand" href="./"><img src="mark.svg" width="34" height="34" alt="">Solace <span>DOCS</span></a>
+<a class="source" href="https://github.com/Kanegraffiti/Solace">GitHub <span aria-hidden="true">↗</span></a></div></header>
+<div class="layout"><nav class="side" aria-label="Documentation"><a class="home-link" href="./">Overview</a><div class="nav-group"><p>Get started</p><a href="install.html">Installation &amp; updates</a><a href="user_guide.html" aria-current="page">First session</a><a href="termux_setup.html">Android &amp; Termux</a><a href="linux_setup.html">Linux setup</a><a href="offline-install.html">Offline installation</a></div><div class="nav-group"><p>Use Solace</p><a href="cli_reference.html">CLI reference</a><a href="overview.html">Local data &amp; privacy</a><a href="model-free-use.html">Use without a model</a><a href="settings.html">Settings</a><a href="voice_training.html">Conversation import</a><a href="bash_fluency_benchmark.html">Device benchmark</a></div><div class="nav-group"><p>Build & release</p><a href="developer_guide.html">Developer guide</a><a href="pypi-release.html">PyPI release guide</a></div></nav>
+<main id="main" tabindex="-1" class="reading"><p class="eyebrow">SOLACE HANDBOOK</p><h1 id="your-first-solace-session">Your first Solace session</h1>
+<p>First <a href="project-readme.html#install-from-pypi">install Solace</a> and run <code>solace</code> from
+your terminal. On Android, use the <a href="termux_setup.html">Termux installer</a>.
+Once you see the Solace prompt, you are <strong>inside Solace</strong>, not your shell.</p>
+<h2 id="capture-a-decision-and-find-it-again">Capture a decision and find it again</h2>
+<p>Enter these lines one at a time:</p>
+<pre><code class="language-text">/notes Release checklist and rollback steps
+/search rollback
+/summarize week
+</code></pre>
+<p>When asked for a date, press Enter to use the current time. You can give the
+note comma-separated tags or leave them blank. <code>/diary</code>, <code>/todo</code> and
+<code>/quote</code> use the same entry flow. A todo is searchable in your journal, not a
+scheduled notification. If you type without a slash, Solace treats the line
+as a diary entry. If you run a capture command without text, the interactive
+CLI offers a multiline prompt; a blank line ends it.</p>
+<p><code>/chat What did I decide about the release?</code> can bring up a relevant local
+memory. It uses deterministic rules and keeps the current topic only for the
+session. It does not add the question to your journal or check live facts such
+as today's news. It can write a short excerpt to the
+<a href="overview.html#where-local-data-lives">local session log</a>.</p>
+<h2 id="look-things-up-without-a-model">Look things up without a model</h2>
+<pre><code class="language-text">/assist status
+/excel XLOOKUP
+/code python read csv
+/bash check echo &quot;hello&quot;
+</code></pre>
+<p>A missing model in assistant status is fine. <code>XLOOKUP</code> is covered by a local
+guide. <code>/code python</code> shows an example rather than executing it, and
+<code>/bash check</code> checks syntax without running the command. You can add your own
+recipes with <code>/teach</code> and revisit them with <code>/remember</code>.</p>
+<p>If the work must not use a language model, leave models unconfigured and read
+<a href="model-free-use.html">the model-free workflow and its limits</a>. The assistant
+policy alone does not control direct Excel or Qwen paths.</p>
+<h2 id="inspect-a-workbook-then-work-on-a-copy">Inspect a workbook, then work on a copy</h2>
+<p>With a workbook named <code>sales.xlsx</code> and a worksheet named <code>Sales</code>, try:</p>
+<pre><code class="language-text">/excel inspect sales.xlsx
+/excel set sales.xlsx | Sales | E2 | SUM(B2:D2)
+</code></pre>
+<p>If several files match, pick the right one rather than guessing from the
+name. The second command writes a new workbook, typically
+<code>sales-formula.xlsx</code>. Open that copy in Excel or another spreadsheet
+application to check the formula result; Solace writes the formula, but does
+not calculate it. See the <a href="project-readme.html#excel-skill">Excel walkthroughs</a> for
+charts, grouped summaries and PivotTable guidance.</p>
+<h2 id="find-a-file-or-inspect-a-project">Find a file or inspect a project</h2>
+<pre><code class="language-text">/file find invoice
+/file history
+/do inspect &quot;my project&quot;
+</code></pre>
+<p>File history shows actions performed by Solace, not your full shell history.
+<code>/do inspect</code> can detect a supported project and suggest next commands without
+executing the project. If it finds a ZIP instead of a folder, it asks before
+extracting. <code>/do run</code> and <code>/bash do</code> show a plan and wait for approval; only
+approve commands and projects you trust. For renames, copies and changes you
+might need to undo, read the <a href="project-readme.html#safe-file-manager">file manager guide</a>.</p>
+<h2 id="export-or-back-up-before-moving-devices">Export or back up before moving devices</h2>
+<pre><code class="language-text">/export markdown journal-export.md
+/backup --dry-run
+/settings info
+</code></pre>
+<p>The first command creates a <strong>readable export</strong>; protect it like a journal in
+plain text. The second previews an <strong>encrypted journal backup</strong>. On a fresh
+configuration, <code>sync.dry_run</code> also applies to real backup commands. Check
+<a href="settings.html">settings</a> and the <a href="project-readme.html#backup-and-sync">full recovery instructions</a>
+before switching that flag off, and keep the recovery configuration separate
+from the archive.</p>
+<h2 id="run-a-short-command-from-your-shell">Run a short command from your shell</h2>
+<p>Type <code>/end</code> to leave Solace, then run:</p>
+<pre><code class="language-bash">solace --accept-defaults -c &quot;/assist status&quot; -c &quot;/excel XLOOKUP&quot;
+</code></pre>
+<p>That skips the startup mini-manual and runs two lookups. For import,
+execution, command-file and confirmation behaviour, see the
+<a href="cli_reference.html">CLI reference</a>. If you prefer the separate TUI, run
+<code>solace --tui</code> and use <code>Ctrl+Q</code> to exit.</p>
+
+<footer><p>Solace is open source under the MIT license. This handbook tracks the repository; check your installed version before trying newer commands.</p><a href="https://github.com/Kanegraffiti/Solace/tree/d6f4474c6e471496bbc4d7a6d5c50d3f2d6ad550/docs">Documentation source</a> <span aria-hidden="true">·</span> <a href="https://pypi.org/project/kanegraffiti-solace/">PyPI</a> <span aria-hidden="true">·</span> <a href="#main">Back to top ↑</a></footer></main><nav class="jump" aria-label="On this page"><p>ON THIS PAGE</p><a href="#capture-a-decision-and-find-it-again">Capture a decision and find it again</a><a href="#look-things-up-without-a-model">Look things up without a model</a><a href="#inspect-a-workbook-then-work-on-a-copy">Inspect a workbook, then work on a copy</a><a href="#find-a-file-or-inspect-a-project">Find a file or inspect a project</a><a href="#export-or-back-up-before-moving-devices">Export or back up before moving devices</a><a href="#run-a-short-command-from-your-shell">Run a short command from your shell</a></nav></div></body></html>

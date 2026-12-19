@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="The Solace handbook: installation, Termux, offline workflows and CLI reference.">
+<title>PyPI release guide · Solace</title><link rel="icon" href="mark.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css"></head>
+<body><a class="skip" href="#main">Skip to content</a>
+<header class="top"><div><a class="brand" href="./"><img src="mark.svg" width="34" height="34" alt="">Solace <span>DOCS</span></a>
+<a class="source" href="https://github.com/Kanegraffiti/Solace">GitHub <span aria-hidden="true">↗</span></a></div></header>
+<div class="layout"><nav class="side" aria-label="Documentation"><a class="home-link" href="./">Overview</a><div class="nav-group"><p>Get started</p><a href="install.html">Installation &amp; updates</a><a href="user_guide.html">First session</a><a href="termux_setup.html">Android &amp; Termux</a><a href="linux_setup.html">Linux setup</a><a href="offline-install.html">Offline installation</a></div><div class="nav-group"><p>Use Solace</p><a href="cli_reference.html">CLI reference</a><a href="overview.html">Local data &amp; privacy</a><a href="model-free-use.html">Use without a model</a><a href="settings.html">Settings</a><a href="voice_training.html">Conversation import</a><a href="bash_fluency_benchmark.html">Device benchmark</a></div><div class="nav-group"><p>Build & release</p><a href="developer_guide.html">Developer guide</a><a href="pypi-release.html" aria-current="page">PyPI release guide</a></div></nav>
+<main id="main" tabindex="-1" class="reading"><p class="eyebrow">SOLACE HANDBOOK</p><h1 id="solace-release-checklist">Solace release checklist</h1>
+<ol>
+<li>
+<p>Review the package preview for Linux, macOS and Windows. Test Android
+packaging separately. Confirm the intended package version and that the
+release artifacts contain the MIT license.</p>
+</li>
+<li>
+<p>In your signed-in <a href="https://pypi.org/manage/account/publishing/">PyPI publishing settings</a>,
+add a pending GitHub Trusted Publisher with these values:</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PyPI project name</td>
+<td><code>kanegraffiti-solace</code></td>
+</tr>
+<tr>
+<td>Owner</td>
+<td><code>Kanegraffiti</code></td>
+</tr>
+<tr>
+<td>Repository</td>
+<td><code>Solace</code></td>
+</tr>
+<tr>
+<td>Workflow name</td>
+<td><code>publish-pypi.yml</code></td>
+</tr>
+<tr>
+<td>Environment name</td>
+<td><code>pypi</code></td>
+</tr>
+</tbody>
+</table>
+<p>Configure the repository's <code>pypi</code> GitHub environment to allow only <code>main</code>.
+No long-lived PyPI token should be put in chat, GitHub, or the repository.</p>
+</li>
+<li>
+<p>Run <strong>Publish Solace to PyPI</strong> from <code>main</code> with <strong>Publish to the public
+Python Package Index</strong> left off to confirm the build and artifact checks
+without uploading. Turn it on only for the intended public release. A
+pull request cannot publish a package.</p>
+</li>
+<li>
+<p>Verify the project page and run <code>pipx install kanegraffiti-solace</code> and
+<code>solace --version</code> in a fresh environment once upload succeeds.</p>
+</li>
+</ol>
+<p>The <a href="https://docs.pypi.org/trusted-publishers/creating-a-project-through-oidc/">PyPI documentation</a>
+explains how a pending publisher creates the project on first upload.</p>
+
+<footer><p>Solace is open source under the MIT license. This handbook tracks the repository; check your installed version before trying newer commands.</p><a href="https://github.com/Kanegraffiti/Solace/tree/d6f4474c6e471496bbc4d7a6d5c50d3f2d6ad550/docs">Documentation source</a> <span aria-hidden="true">·</span> <a href="https://pypi.org/project/kanegraffiti-solace/">PyPI</a> <span aria-hidden="true">·</span> <a href="#main">Back to top ↑</a></footer></main></div></body></html>

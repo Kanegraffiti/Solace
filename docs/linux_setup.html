@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="The Solace handbook: installation, Termux, offline workflows and CLI reference.">
+<title>Linux setup · Solace</title><link rel="icon" href="mark.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css"></head>
+<body><a class="skip" href="#main">Skip to content</a>
+<header class="top"><div><a class="brand" href="./"><img src="mark.svg" width="34" height="34" alt="">Solace <span>DOCS</span></a>
+<a class="source" href="https://github.com/Kanegraffiti/Solace">GitHub <span aria-hidden="true">↗</span></a></div></header>
+<div class="layout"><nav class="side" aria-label="Documentation"><a class="home-link" href="./">Overview</a><div class="nav-group"><p>Get started</p><a href="install.html">Installation &amp; updates</a><a href="user_guide.html">First session</a><a href="termux_setup.html">Android &amp; Termux</a><a href="linux_setup.html" aria-current="page">Linux setup</a><a href="offline-install.html">Offline installation</a></div><div class="nav-group"><p>Use Solace</p><a href="cli_reference.html">CLI reference</a><a href="overview.html">Local data &amp; privacy</a><a href="model-free-use.html">Use without a model</a><a href="settings.html">Settings</a><a href="voice_training.html">Conversation import</a><a href="bash_fluency_benchmark.html">Device benchmark</a></div><div class="nav-group"><p>Build & release</p><a href="developer_guide.html">Developer guide</a><a href="pypi-release.html">PyPI release guide</a></div></nav>
+<main id="main" tabindex="-1" class="reading"><p class="eyebrow">SOLACE HANDBOOK</p><h1 id="linux-setup">Linux setup</h1>
+<p>For the packaged CLI, install Python 3.9+ and pipx using your distribution's
+supported packages. If pipx is already on your PATH:</p>
+<pre><code class="language-bash">pipx install kanegraffiti-solace
+solace --version
+solace --accept-defaults -c &quot;/assist status&quot; -c &quot;/excel XLOOKUP&quot;
+</code></pre>
+<p>Restart your shell if it cannot see the launcher after adding pipx's bin
+directory to PATH. You can instead use an isolated virtual environment and
+<code>python -m solace</code> as described in <a href="offline-install.html">offline installation</a>.
+A PyPI install of the core CLI does not require Git, a microphone or a language
+model.</p>
+<p>For a source checkout, use the root <code>bash install.sh</code>. The older
+<code>bash setup/install.sh</code> forwards to it. For a development checkout, see the
+<a href="developer_guide.html">developer guide</a>. Android users should follow
+<a href="termux_setup.html">the Termux-specific instructions</a> instead of using Linux
+distribution packages.</p>
+
+<footer><p>Solace is open source under the MIT license. This handbook tracks the repository; check your installed version before trying newer commands.</p><a href="https://github.com/Kanegraffiti/Solace/tree/d6f4474c6e471496bbc4d7a6d5c50d3f2d6ad550/docs">Documentation source</a> <span aria-hidden="true">·</span> <a href="https://pypi.org/project/kanegraffiti-solace/">PyPI</a> <span aria-hidden="true">·</span> <a href="#main">Back to top ↑</a></footer></main></div></body></html>

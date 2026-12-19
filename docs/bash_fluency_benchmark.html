@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="The Solace handbook: installation, Termux, offline workflows and CLI reference.">
+<title>Device benchmark · Solace</title><link rel="icon" href="mark.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css"></head>
+<body><a class="skip" href="#main">Skip to content</a>
+<header class="top"><div><a class="brand" href="./"><img src="mark.svg" width="34" height="34" alt="">Solace <span>DOCS</span></a>
+<a class="source" href="https://github.com/Kanegraffiti/Solace">GitHub <span aria-hidden="true">↗</span></a></div></header>
+<div class="layout"><nav class="side" aria-label="Documentation"><a class="home-link" href="./">Overview</a><div class="nav-group"><p>Get started</p><a href="install.html">Installation &amp; updates</a><a href="user_guide.html">First session</a><a href="termux_setup.html">Android &amp; Termux</a><a href="linux_setup.html">Linux setup</a><a href="offline-install.html">Offline installation</a></div><div class="nav-group"><p>Use Solace</p><a href="cli_reference.html">CLI reference</a><a href="overview.html">Local data &amp; privacy</a><a href="model-free-use.html">Use without a model</a><a href="settings.html">Settings</a><a href="voice_training.html">Conversation import</a><a href="bash_fluency_benchmark.html" aria-current="page">Device benchmark</a></div><div class="nav-group"><p>Build & release</p><a href="developer_guide.html">Developer guide</a><a href="pypi-release.html">PyPI release guide</a></div></nav>
+<main id="main" tabindex="-1" class="reading"><p class="eyebrow">SOLACE HANDBOOK</p><h1 id="bash-fluency-benchmark">Bash fluency benchmark</h1>
+<p>Solace's Bash capability is measured by a 50-case, offline benchmark in
+<code>tests/data/bash_fluency_cases.json</code>. The cases reflect real terminal work rather
+than general conversation and are grouped into five capabilities:</p>
+<ul>
+<li>Bash-vs-other-language routing;</li>
+<li>task-to-command and reusable-script lookup;</li>
+<li>command, flag, redirection, pipe, and chain explanation;</li>
+<li>diagnosis of common Bash and Termux errors; and</li>
+<li>warnings for destructive or high-risk commands.</li>
+</ul>
+<p>Termux cases cover Android shared-storage links, <code>termux-setup-storage</code>, package
+installation with <code>pkg</code>, and the reusable <code>$HOME/scripts</code> directory. The test
+suite never executes commands from the dataset.</p>
+<p>Run only the benchmark with:</p>
+<pre><code class="language-bash">pytest -q tests/test_bash_fluency_benchmark.py
+</code></pre>
+<p>Every case is an enforced regression test. Add a case before expanding Bash
+behavior, then update the deterministic knowledge or matching logic until the
+new case passes. Keep commands reviewable and preserve the rule that Solace does
+not silently execute suggested shell commands.</p>
+
+<footer><p>Solace is open source under the MIT license. This handbook tracks the repository; check your installed version before trying newer commands.</p><a href="https://github.com/Kanegraffiti/Solace/tree/d6f4474c6e471496bbc4d7a6d5c50d3f2d6ad550/docs">Documentation source</a> <span aria-hidden="true">·</span> <a href="https://pypi.org/project/kanegraffiti-solace/">PyPI</a> <span aria-hidden="true">·</span> <a href="#main">Back to top ↑</a></footer></main></div></body></html>

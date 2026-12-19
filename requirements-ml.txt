@@ -1,3 +1,0 @@
-# Optional ML extras for semantic search and summaries
-sentence-transformers
-transformers

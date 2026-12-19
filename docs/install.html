@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="The Solace handbook: installation, Termux, offline workflows and CLI reference.">
+<title>Installation &amp; updates · Solace</title><link rel="icon" href="mark.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css"></head>
+<body><a class="skip" href="#main">Skip to content</a>
+<header class="top"><div><a class="brand" href="./"><img src="mark.svg" width="34" height="34" alt="">Solace <span>DOCS</span></a>
+<a class="source" href="https://github.com/Kanegraffiti/Solace">GitHub <span aria-hidden="true">↗</span></a></div></header>
+<div class="layout"><nav class="side" aria-label="Documentation"><a class="home-link" href="./">Overview</a><div class="nav-group"><p>Get started</p><a href="install.html" aria-current="page">Installation &amp; updates</a><a href="user_guide.html">First session</a><a href="termux_setup.html">Android &amp; Termux</a><a href="linux_setup.html">Linux setup</a><a href="offline-install.html">Offline installation</a></div><div class="nav-group"><p>Use Solace</p><a href="cli_reference.html">CLI reference</a><a href="overview.html">Local data &amp; privacy</a><a href="model-free-use.html">Use without a model</a><a href="settings.html">Settings</a><a href="voice_training.html">Conversation import</a><a href="bash_fluency_benchmark.html">Device benchmark</a></div><div class="nav-group"><p>Build & release</p><a href="developer_guide.html">Developer guide</a><a href="pypi-release.html">PyPI release guide</a></div></nav>
+<main id="main" tabindex="-1" class="reading"><p class="eyebrow">SOLACE HANDBOOK</p><h1 id="installation--updates">Installation &amp; updates</h1>
+<p>Choose PyPI for most computers or the checkout installer for Android. For a machine without internet, see <a href="offline-install.html">offline installation</a>.</p>
+<h2 id="requirements">Requirements</h2>
+<p>Core Solace requires Python 3.9+ and its Python dependencies. Git is only
+required for the source-checkout route, including the recommended Termux
+install.</p>
+<p><code>openpyxl</code> is installed with the core dependencies for Excel workbook support.</p>
+<p>Optional components add their own requirements:</p>
+<ul>
+<li>Node.js/npm for the web frontend</li>
+<li>platform audio libraries for voice features</li>
+<li>Termux + about 1.12 GB for the recommended Qwen GGUF, plus llama.cpp build
+files, if you enable local Qwen</li>
+</ul>
+<h2 id="install-from-pypi">Install from PyPI</h2>
+<pre><code class="language-bash">pipx install kanegraffiti-solace
+solace --version
+solace
+</code></pre>
+<p>You can also install with <code>python -m pip install kanegraffiti-solace</code> inside an
+activated virtual environment. Updates need internet access. For a system
+Python, editable install, or locally sourced package, use the original
+installer instead. The Termux installer remains the recommended route on Android.</p>
+<p>For an existing PyPI install on 0.1.0, upgrade once with
+<code>pipx upgrade kanegraffiti-solace</code> or with
+<code>python -m pip install --upgrade kanegraffiti-solace</code> in the original virtual
+environment. The <code>solace update</code> package command is available starting with
+0.1.1. For PDF export on PyPI, install the <code>pdf</code> extra:
+<code>pipx install 'kanegraffiti-solace[pdf]'</code> (or install the same extra in your venv).</p>
+<p>For installation from removable storage, use a
+<a href="offline-install.html">platform-matched offline kit</a>, not only the source ZIP.</p>
+<h2 id="install-in-termux">Install in Termux</h2>
+<pre><code class="language-bash">pkg install -y git python
+git clone https://github.com/Kanegraffiti/Solace.git
+cd Solace
+bash install.sh
+</code></pre>
+<p>The Termux installer deliberately does <strong>not</strong> ask pip to compile <code>cryptography</code>
+from source. Termux ships an Android-patched <code>python-cryptography</code> package, so
+<code>install.sh</code> uses that package and creates the project <code>.venv</code> with
+<code>--system-site-packages</code>. It uses Termux's packaged pip without attempting to
+upgrade it from PyPI.</p>
+<p>The installer also handles two current Termux edge cases:</p>
+<ol>
+<li>Termux packages pip separately, so <code>python-pip</code> is established before
+<code>python-cryptography</code> is configured.</li>
+<li>If a previous cryptography package setup failed while pip was missing, Solace
+detects the missing CFFI runtime and performs one bounded reinstall of
+Termux's package so its own dependency setup can run correctly.</li>
+</ol>
+<p>Some Android/Termux/Python combinations can additionally have native loader
+visibility problems. <code>solace/termux_compat.py</code> first loads the active
+interpreter's <code>libpython</code> with platform-correct global visibility and uses
+bounded file-based re-exec fallbacks only when necessary. No Python version is
+hard-coded.</p>
+<p>A full <code>pkg upgrade</code> is not the normal recovery step for these Solace install
+checks. If a compatibility check fails, the installer surfaces the underlying
+traceback so the actual missing library/symbol can be diagnosed.</p>
+<p>The Termux core dependency file intentionally excludes optional web-server and
+voice stacks that can trigger large native source builds on Android.</p>
+<p>If Termux later upgrades Python, rerunning <code>bash install.sh</code> detects an obsolete
+Solace <code>.venv</code> and recreates only that disposable environment. Your journal,
+configuration, Qwen model, llama.cpp checkout, and files outside <code>.venv</code> remain
+untouched.</p>
+<p>On Termux, the launchers are written directly to <code>$PREFIX/bin</code>.</p>
+<p>Start Solace from anywhere:</p>
+<pre><code class="language-bash">solace
+</code></pre>
+<p>Once installed, you do not need to enter the repository or manually run Git
+to receive new releases. From the normal CLI, simply use:</p>
+<pre><code class="language-bash">solace update
+</code></pre>
+<h3 id="refresh-an-existing-checkout">Refresh an existing checkout</h3>
+<p>From any directory, the installed launcher can safely update its own checkout:</p>
+<pre><code class="language-bash">solace update
+</code></pre>
+<p>This accepts only a clean <code>main</code> checkout connected to the canonical
+<code>Kanegraffiti/Solace</code> repository and performs a fast-forward update. It refuses
+local changes, divergent commits, unexpected remotes, and detached/feature
+branches rather than overwriting them. After a real code update it refreshes
+the disposable <code>.venv</code>, dependencies, and launchers through <code>install.sh</code>.
+Configuration, journals, training data, trash, file history, local models, and
+the llama.cpp checkout remain outside the files replaced by Git.</p>
+<p>If an older launcher crashes before it can run the updater, recover from a clean, canonical checkout:</p>
+<pre><code class="language-bash">cd ~/Solace
+git pull --ff-only
+bash install.sh --preserve-config
+</code></pre>
+<p>You can also refresh only launchers/configuration:</p>
+<pre><code class="language-bash">python3 install.py --skip-deps
+</code></pre>
+<p>Direct checkout fallback:</p>
+<pre><code class="language-bash">python3 solace/launcher.py
+</code></pre>
+
+<footer><p>Solace is open source under the MIT license. This handbook tracks the repository; check your installed version before trying newer commands.</p><a href="https://github.com/Kanegraffiti/Solace/tree/d6f4474c6e471496bbc4d7a6d5c50d3f2d6ad550/docs">Documentation source</a> <span aria-hidden="true">·</span> <a href="https://pypi.org/project/kanegraffiti-solace/">PyPI</a> <span aria-hidden="true">·</span> <a href="#main">Back to top ↑</a></footer></main><nav class="jump" aria-label="On this page"><p>ON THIS PAGE</p><a href="#requirements">Requirements</a><a href="#install-from-pypi">Install from PyPI</a><a href="#install-in-termux">Install in Termux</a></nav></div></body></html>

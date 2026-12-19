@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="The Solace handbook: installation, Termux, offline workflows and CLI reference.">
+<title>Settings · Solace</title><link rel="icon" href="mark.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css"></head>
+<body><a class="skip" href="#main">Skip to content</a>
+<header class="top"><div><a class="brand" href="./"><img src="mark.svg" width="34" height="34" alt="">Solace <span>DOCS</span></a>
+<a class="source" href="https://github.com/Kanegraffiti/Solace">GitHub <span aria-hidden="true">↗</span></a></div></header>
+<div class="layout"><nav class="side" aria-label="Documentation"><a class="home-link" href="./">Overview</a><div class="nav-group"><p>Get started</p><a href="install.html">Installation &amp; updates</a><a href="user_guide.html">First session</a><a href="termux_setup.html">Android &amp; Termux</a><a href="linux_setup.html">Linux setup</a><a href="offline-install.html">Offline installation</a></div><div class="nav-group"><p>Use Solace</p><a href="cli_reference.html">CLI reference</a><a href="overview.html">Local data &amp; privacy</a><a href="model-free-use.html">Use without a model</a><a href="settings.html" aria-current="page">Settings</a><a href="voice_training.html">Conversation import</a><a href="bash_fluency_benchmark.html">Device benchmark</a></div><div class="nav-group"><p>Build & release</p><a href="developer_guide.html">Developer guide</a><a href="pypi-release.html">PyPI release guide</a></div></nav>
+<main id="main" tabindex="-1" class="reading"><p class="eyebrow">SOLACE HANDBOOK</p><h1 id="solace-settings">Solace Settings</h1>
+<p>Settings are stored in <code>~/.solaceconfig.json</code>. Solace loads them on startup and writes any changes immediately when you use the <code>/settings</code> command.</p>
+<p>Run <code>/settings</code> inside Solace to see the available subcommands. Each option performs a single action:</p>
+<ul>
+<li><strong>password</strong> – enable or disable the startup password. When enabled you are prompted to supply it each time Solace starts. The password hash, salt and encryption seed are stored in the config.</li>
+<li><strong>voice</strong> – toggle text-to-speech (<code>tts</code>) and speech recognition (<code>stt</code>). Additional Python packages are required for these features. Solace reminds you to restart so the engines can be reloaded.</li>
+<li><strong>tone</strong> – choose between <code>friendly</code>, <code>quiet</code> or <code>verbose</code> responses for <code>/mimic</code>.</li>
+<li><strong>alias</strong> – update the stored launcher name. Re-run <code>install.py --alias &lt;name&gt;</code> to regenerate the shell launcher if desired.</li>
+<li><strong>backup</strong> – trigger the same encrypted archive creation as <code>/backup</code>. Use <code>--dry-run</code> to preview the target path.</li>
+<li><strong>restore &lt;archive&gt;</strong> – restore an encrypted journal into an empty journal using its original configuration and password, if enabled. Quote paths with spaces.</li>
+<li><strong>info</strong> – print the config path, current version and all known storage paths.</li>
+<li><strong>fallback &lt;mode&gt;</strong> – set the fallback behaviour (<code>apologise</code>, <code>gentle</code>, <code>encourage</code>) used when <code>/mimic</code> cannot match a trigger.</li>
+</ul>
+<p>The <code>sync</code> block in <code>~/.solaceconfig.json</code> controls pluggable backends. Networked backends (S3 or WebDAV) stay disabled by default until you set <code>enabled</code> to <code>true</code> and provide credentials. Dry-run mode defaults to <code>true</code> and must be switched off before real archives are written. Backups and sync never bundle configuration or an unwrapped journal. See the <a href="project-readme.html#backup-and-sync">recovery instructions</a> before backing up your data.</p>
+<p>Storage directories defined in the config are created automatically. <strong>Do not
+delete the configuration to troubleshoot Solace.</strong> It may hold recovery key
+material required to read your encrypted journal and past backups. Store a
+secure copy away from shared or synced archives. An export is not an encrypted
+backup.</p>
+
+<footer><p>Solace is open source under the MIT license. This handbook tracks the repository; check your installed version before trying newer commands.</p><a href="https://github.com/Kanegraffiti/Solace/tree/d6f4474c6e471496bbc4d7a6d5c50d3f2d6ad550/docs">Documentation source</a> <span aria-hidden="true">·</span> <a href="https://pypi.org/project/kanegraffiti-solace/">PyPI</a> <span aria-hidden="true">·</span> <a href="#main">Back to top ↑</a></footer></main></div></body></html>

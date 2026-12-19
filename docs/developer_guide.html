@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="The Solace handbook: installation, Termux, offline workflows and CLI reference.">
+<title>Developer guide · Solace</title><link rel="icon" href="mark.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css"></head>
+<body><a class="skip" href="#main">Skip to content</a>
+<header class="top"><div><a class="brand" href="./"><img src="mark.svg" width="34" height="34" alt="">Solace <span>DOCS</span></a>
+<a class="source" href="https://github.com/Kanegraffiti/Solace">GitHub <span aria-hidden="true">↗</span></a></div></header>
+<div class="layout"><nav class="side" aria-label="Documentation"><a class="home-link" href="./">Overview</a><div class="nav-group"><p>Get started</p><a href="install.html">Installation &amp; updates</a><a href="user_guide.html">First session</a><a href="termux_setup.html">Android &amp; Termux</a><a href="linux_setup.html">Linux setup</a><a href="offline-install.html">Offline installation</a></div><div class="nav-group"><p>Use Solace</p><a href="cli_reference.html">CLI reference</a><a href="overview.html">Local data &amp; privacy</a><a href="model-free-use.html">Use without a model</a><a href="settings.html">Settings</a><a href="voice_training.html">Conversation import</a><a href="bash_fluency_benchmark.html">Device benchmark</a></div><div class="nav-group"><p>Build & release</p><a href="developer_guide.html" aria-current="page">Developer guide</a><a href="pypi-release.html">PyPI release guide</a></div></nav>
+<main id="main" tabindex="-1" class="reading"><p class="eyebrow">SOLACE HANDBOOK</p><h1 id="developer-guide">Developer Guide</h1>
+<p>This document outlines the current project structure and suggests starting points for contributors.</p>
+<h2 id="repository-layout">Repository layout</h2>
+<pre><code>README.md
+solace/entry.py                      # PyPI console and python -m solace entry point
+solace/launcher.py                   # Git launcher and extended Rich commands
+solace/cli.py                        # core command handlers and CLI/TUI dispatch
+solace/journal.py                           # journal storage helpers
+solace/mimic.py                             # rule-based conversational replies
+solace/trainer.py                           # training snippet manager
+solace/
+  configuration.py                   # config handling + storage path helpers
+  memory.py                          # fuzzy search across entries
+  logic/
+    bash_intel.py                    # deterministic Bash lookup/explain/safety/error engine
+    ...
+  knowledge/
+    programming/
+      bash/
+        README.md                    # Bash knowledge schema
+        commands.json
+        flags.json
+        patterns.json
+        scripts.json
+        topics.json
+        safety.json
+        errors.json
+</code></pre>
+<p>Solace persists user data outside the repository in <code>~/.solace/</code> and keeps configuration in <code>~/.solaceconfig.json</code>. These paths are created on first run or by the installer.</p>
+<h2 id="running-the-app-during-development">Running the app during development</h2>
+<p>From the source checkout on Linux or macOS:</p>
+<pre><code class="language-bash">python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -e '.[pdf]' -r requirements-dev.txt
+python -m solace --accept-defaults -c &quot;/assist status&quot; -c &quot;/excel XLOOKUP&quot;
+python -m pytest -q
+</code></pre>
+<p>Use <code>python solace/launcher.py</code> if you are testing the checkout launch path
+specifically. Use <code>/help</code> for the complete in-app list. The editable-package
+installation is for development; <code>solace update</code> refuses to replace it from
+PyPI. Use Git to update your checkout and keep separate test data when
+experimenting. Termux uses <a href="termux_setup.html">its own setup</a> for native
+dependencies.</p>
+<p>The package's core requirements are in <code>pyproject.toml</code>. The broader
+<code>requirements.txt</code> and <code>requirements-extra.txt</code> are for checkout features such
+as the optional web/audio stack, not requirements for starting the PyPI CLI.</p>
+<h2 id="bash-intelligence-architecture">Bash intelligence architecture</h2>
+<p><code>solace.logic.bash_intel</code> is the central module for Bash-specific deterministic behavior:</p>
+<ul>
+<li>language detection (<code>is_bash_query</code>) with CLI-native keyword signals</li>
+<li>intent lookup (<code>lookup_bash</code>) from <code>patterns.json</code></li>
+<li>reusable script retrieval from <code>scripts.json</code></li>
+<li>command safety classification (<code>classify_safety</code>) via <code>safety.json</code></li>
+<li>command parser for <code>/explain</code> (<code>explain_command</code>) using <code>commands.json</code> + <code>flags.json</code></li>
+<li>concept help for <code>/ask bash ...</code> (<code>explain_topic</code>) from <code>topics.json</code></li>
+<li>error assistance for <code>/debug</code> (<code>debug_bash_error</code>) from <code>errors.json</code></li>
+<li>user-approved local memory in <code>~/.solace/training/bash_history.json</code></li>
+</ul>
+<p>This design intentionally avoids network calls and heavyweight dependencies, and is friendly to low-resource environments (including Termux/Android).</p>
+<h2 id="extending-solace">Extending Solace</h2>
+<p>Core commands are registered in the <code>COMMANDS</code> mapping in <code>solace/cli.py</code>. Extended CLI commands are registered in <code>solace/launcher.py</code>. Each command handler receives the raw argument string and can call into helper modules (journal, trainer, mimic, bash_intel, etc.). Keep handlers focused on user interaction and move reusable logic into dedicated modules so they can be tested independently.</p>
+<p>When adding new storage requirements, update <code>solace.configuration.DEFAULT_CONFIG</code> so directories are created automatically and the config file documents their purpose.</p>
+<p>Voice functionality relies on optional dependencies (<code>pyttsx3</code>, <code>speechrecognition</code>, <code>sounddevice</code>). Ensure new features degrade gracefully when these packages are missing.</p>
+<h2 id="testing-considerations">Testing considerations</h2>
+<p>Run tests with:</p>
+<pre><code class="language-bash">pytest
+</code></pre>
+<p>Bash behavior is validated in <code>tests/test_bash_intel.py</code> and command integration checks in <code>tests/test_cli_bash_commands.py</code>.</p>
+
+<footer><p>Solace is open source under the MIT license. This handbook tracks the repository; check your installed version before trying newer commands.</p><a href="https://github.com/Kanegraffiti/Solace/tree/d6f4474c6e471496bbc4d7a6d5c50d3f2d6ad550/docs">Documentation source</a> <span aria-hidden="true">·</span> <a href="https://pypi.org/project/kanegraffiti-solace/">PyPI</a> <span aria-hidden="true">·</span> <a href="#main">Back to top ↑</a></footer></main><nav class="jump" aria-label="On this page"><p>ON THIS PAGE</p><a href="#repository-layout">Repository layout</a><a href="#running-the-app-during-development">Running the app during development</a><a href="#bash-intelligence-architecture">Bash intelligence architecture</a><a href="#extending-solace">Extending Solace</a><a href="#testing-considerations">Testing considerations</a></nav></div></body></html>

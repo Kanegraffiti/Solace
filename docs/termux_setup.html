@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="The Solace handbook: installation, Termux, offline workflows and CLI reference.">
+<title>Android &amp; Termux · Solace</title><link rel="icon" href="mark.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css"></head>
+<body><a class="skip" href="#main">Skip to content</a>
+<header class="top"><div><a class="brand" href="./"><img src="mark.svg" width="34" height="34" alt="">Solace <span>DOCS</span></a>
+<a class="source" href="https://github.com/Kanegraffiti/Solace">GitHub <span aria-hidden="true">↗</span></a></div></header>
+<div class="layout"><nav class="side" aria-label="Documentation"><a class="home-link" href="./">Overview</a><div class="nav-group"><p>Get started</p><a href="install.html">Installation &amp; updates</a><a href="user_guide.html">First session</a><a href="termux_setup.html" aria-current="page">Android &amp; Termux</a><a href="linux_setup.html">Linux setup</a><a href="offline-install.html">Offline installation</a></div><div class="nav-group"><p>Use Solace</p><a href="cli_reference.html">CLI reference</a><a href="overview.html">Local data &amp; privacy</a><a href="model-free-use.html">Use without a model</a><a href="settings.html">Settings</a><a href="voice_training.html">Conversation import</a><a href="bash_fluency_benchmark.html">Device benchmark</a></div><div class="nav-group"><p>Build & release</p><a href="developer_guide.html">Developer guide</a><a href="pypi-release.html">PyPI release guide</a></div></nav>
+<main id="main" tabindex="-1" class="reading"><p class="eyebrow">SOLACE HANDBOOK</p><h1 id="termux-setup">Termux Setup</h1>
+<p>Install from inside Termux, using its home directory rather than shared
+Android storage:</p>
+<pre><code class="language-bash">cd ~
+pkg install -y git python
+git clone https://github.com/Kanegraffiti/Solace.git
+cd Solace
+bash install.sh
+</code></pre>
+<p>The installer uses Termux's <code>python-pip</code> and <code>python-cryptography</code> packages.
+Do not run <code>pip install --upgrade pip</code> to install or repair Solace on Termux.
+The core install does not need a voice stack or a local AI model.</p>
+<p>For an existing install, run <code>solace update</code>. If the checkout updated but the
+launcher or dependencies did not finish refreshing, run the following from the
+Solace checkout. It preserves the journal and profile while refreshing the
+launcher and Python environment.</p>
+<pre><code class="language-bash">bash install.sh --preserve-config
+</code></pre>
+<p>To check that the launcher works from another directory without changing your
+journal or enabling AI:</p>
+<pre><code class="language-bash">cd ~
+solace --accept-defaults -c &quot;/assist status&quot; -c &quot;/excel XLOOKUP&quot;
+</code></pre>
+<p>Look for the assistant status and an explanation of XLOOKUP. A missing model
+is expected if you have not installed one. For backup and recovery, use
+the <a href="project-readme.html#backup-and-sync">journal backup guide</a>.</p>
+<h3 id="if-python-cannot-load-expat">If Python cannot load Expat</h3>
+<p>If you see <code>cannot locate symbol XML_GetCurrentLineNumber64</code> or <code>No module named expat</code>, check Python outside Solace:</p>
+<pre><code class="language-bash">env -u LD_LIBRARY_PATH python3 -c 'import pyexpat; print(pyexpat.EXPAT_VERSION)'
+</code></pre>
+<p>If only the clean command works, remove the conflicting library-path override
+from your shell configuration before opening Solace normally. If it fails too,
+check your Termux package sources and bring the packages into sync with
+<code>pkg upgrade</code>. See the <a href="https://github.com/termux/termux-packages/wiki/Termux-execution-environment">Termux linker guide</a>.
+Re-run the Python check before retrying the Excel command. Don't delete the
+journal, configuration, or virtual environment to repair the system library.</p>
+<p>If an older Solace launcher crashes before it can run <code>solace update</code>, fetch
+the fix without starting Solace: run <code>git pull --ff-only</code> on a clean <code>main</code>
+checkout, then <code>bash install.sh --preserve-config</code> from the checkout.</p>
+<h2 id="optional-termux-toolkit-connection">Optional Termux Toolkit connection</h2>
+<p>Solace automatically detects Termux Toolkit when <code>ttk help</code> works in the same
+terminal. No toolkit path needs to be added to Solace's configuration.</p>
+<p>Inside Solace, check the connection with:</p>
+<pre><code class="language-text">/toolkit status
+/toolkit list
+</code></pre>
+<p>Use <code>/toolkit man files move-files</code> to read a manual or
+<code>/toolkit run move-files --help</code> to invoke a toolkit command. Solace calls the
+public <code>ttk</code> interface and does not access toolkit internals directly.</p>
+
+<footer><p>Solace is open source under the MIT license. This handbook tracks the repository; check your installed version before trying newer commands.</p><a href="https://github.com/Kanegraffiti/Solace/tree/d6f4474c6e471496bbc4d7a6d5c50d3f2d6ad550/docs">Documentation source</a> <span aria-hidden="true">·</span> <a href="https://pypi.org/project/kanegraffiti-solace/">PyPI</a> <span aria-hidden="true">·</span> <a href="#main">Back to top ↑</a></footer></main><nav class="jump" aria-label="On this page"><p>ON THIS PAGE</p><a href="#optional-termux-toolkit-connection">Optional Termux Toolkit connection</a></nav></div></body></html>

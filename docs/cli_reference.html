@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="The Solace handbook: installation, Termux, offline workflows and CLI reference.">
+<title>CLI reference · Solace</title><link rel="icon" href="mark.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css"></head>
+<body><a class="skip" href="#main">Skip to content</a>
+<header class="top"><div><a class="brand" href="./"><img src="mark.svg" width="34" height="34" alt="">Solace <span>DOCS</span></a>
+<a class="source" href="https://github.com/Kanegraffiti/Solace">GitHub <span aria-hidden="true">↗</span></a></div></header>
+<div class="layout"><nav class="side" aria-label="Documentation"><a class="home-link" href="./">Overview</a><div class="nav-group"><p>Get started</p><a href="install.html">Installation &amp; updates</a><a href="user_guide.html">First session</a><a href="termux_setup.html">Android &amp; Termux</a><a href="linux_setup.html">Linux setup</a><a href="offline-install.html">Offline installation</a></div><div class="nav-group"><p>Use Solace</p><a href="cli_reference.html" aria-current="page">CLI reference</a><a href="overview.html">Local data &amp; privacy</a><a href="model-free-use.html">Use without a model</a><a href="settings.html">Settings</a><a href="voice_training.html">Conversation import</a><a href="bash_fluency_benchmark.html">Device benchmark</a></div><div class="nav-group"><p>Build & release</p><a href="developer_guide.html">Developer guide</a><a href="pypi-release.html">PyPI release guide</a></div></nav>
+<main id="main" tabindex="-1" class="reading"><p class="eyebrow">SOLACE HANDBOOK</p><h1 id="cli-reference">CLI reference</h1>
+<p>This is the reference for the supported Rich launcher. To see its built-in
+help, type <code>/help</code> inside Solace. See the <a href="user_guide.html">first session</a> for
+examples you can follow end to end.</p>
+<h2 id="shell-commands">Shell commands</h2>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>solace</code></td>
+<td>Start the interactive Rich CLI. From a source checkout, the direct launcher is <code>python3 solace/launcher.py</code>.</td>
+</tr>
+<tr>
+<td><code>solace --help</code></td>
+<td>Show the shell-level flags.</td>
+</tr>
+<tr>
+<td><code>solace --version</code></td>
+<td>Print the installed distribution version for PyPI installs. The Git-checkout wrapper does not provide this flag; use <code>git log -1 --oneline</code> from the checkout to identify its revision.</td>
+</tr>
+<tr>
+<td><code>solace update</code></td>
+<td>Upgrade an isolated PyPI installation (0.1.1+) or fast-forward a clean canonical Git checkout installed by the checkout installer. Needs internet; see <a href="project-readme.html#install-from-pypi">installation</a> and <a href="termux_setup.html">Termux recovery</a>.</td>
+</tr>
+<tr>
+<td><code>solace --tui</code></td>
+<td>Open the optional Textual interface. It cannot be combined with scripted commands. <code>Ctrl+Q</code> exits the TUI.</td>
+</tr>
+<tr>
+<td><code>solace -c &quot;/excel XLOOKUP&quot;</code></td>
+<td>Run one command. Repeat <code>-c</code> (or <code>--command</code>) to run several, in order.</td>
+</tr>
+<tr>
+<td><code>solace --command-file commands.txt</code></td>
+<td>Run nonempty lines from a UTF-8 file. If combined with <code>-c</code>, the <code>-c</code> commands run first.</td>
+</tr>
+<tr>
+<td><code>solace --accept-defaults -c &quot;/assist status&quot;</code></td>
+<td>Use default responses in command scripts. Does not bypass a startup password.</td>
+</tr>
+</tbody>
+</table>
+<p>The startup mini-manual is hidden in command scripts. <strong>Include
+<code>--accept-defaults</code> for unattended use with supported noninteractive commands.</strong>
+Without it, scripted commands can still prompt. With it, confirmation-gated
+file operations, Bash tasks, project execution and transcript import decline
+rather than assuming consent. This is not a general read-only mode: commands
+such as <code>/diary</code>, <code>/export</code>, Excel copy creation, explicit model calls and
+<code>/toolkit run</code> can still perform their documented actions. Read a command file
+before running it: non-command text is saved as a diary entry, not ignored as
+a comment.</p>
+<h2 id="session-and-journal">Session and journal</h2>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>/help</code></td>
+<td>Show the core and extended command tables.</td>
+</tr>
+<tr>
+<td><code>/manual [on|off|status]</code></td>
+<td>Show the mini-manual or control whether it appears at startup.</td>
+</tr>
+<tr>
+<td><code>/end</code></td>
+<td>Close the CLI. Also accepts <code>/exit</code>, <code>end</code>, <code>exit</code> and <code>quit</code>.</td>
+</tr>
+<tr>
+<td><code>/diary [text]</code>, <code>/notes [text]</code>, <code>/todo [text]</code>, <code>/quote [text]</code></td>
+<td>Save a dated entry with optional tags. If you omit the text, the interactive CLI offers multiline input. A todo is a journal entry, not a scheduled reminder.</td>
+</tr>
+<tr>
+<td><code>/search &lt;query&gt;</code></td>
+<td>Find entries using text, tags and dates.</td>
+</tr>
+<tr>
+<td><code>/summarize [week|month]</code></td>
+<td>Show an extractive recap for the selected period.</td>
+</tr>
+<tr>
+<td><code>/export [markdown|pdf] [path]</code></td>
+<td>Write a readable, unencrypted export. Use a destination without spaces with this command. PDF on PyPI needs the <code>pdf</code> extra.</td>
+</tr>
+<tr>
+<td><code>/backup [--dry-run] [--force]</code></td>
+<td>Create a local encrypted journal archive. <code>--force</code> permits overwriting an existing target; dry-run takes precedence.</td>
+</tr>
+<tr>
+<td><code>/sync [local|s3|webdav] [--dry-run] [--force]</code></td>
+<td>Package and sync the encrypted journal to a configured backend. Also accepts <code>--backend=&lt;name&gt;</code>, <code>-n</code> (dry-run) and <code>-f</code> (force).</td>
+</tr>
+<tr>
+<td><code>/settings [subcommand]</code></td>
+<td>Show or change password, voice, tone, alias, fallback and backup/restore settings. See <a href="settings.html">all settings</a>.</td>
+</tr>
+<tr>
+<td><code>/listen</code></td>
+<td>Record speech input only if the optional speech-to-text engine is installed and enabled.</td>
+</tr>
+</tbody>
+</table>
+<p>Plain text and the <code>:diary</code>, <code>:notes</code>, <code>:todo</code> and <code>:quote</code> shortcuts work in the
+CLI. Journal backups and readable exports are different: for restoring an
+encrypted journal you need the <a href="project-readme.html#backup-and-sync">separately kept recovery config and password</a>.</p>
+<h2 id="assistant-reference-and-local-writing">Assistant, reference and local writing</h2>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>/chat &lt;message&gt;</code></td>
+<td>Get a deterministic, offline response, optionally recalling relevant journal entries. It does not create a diary entry, but the local session log can retain a prompt excerpt.</td>
+</tr>
+<tr>
+<td><code>/assist &lt;request&gt;</code></td>
+<td>Prefer a deterministic local skill; consider a local-model fallback only under the configured routing policy.</td>
+</tr>
+<tr>
+<td><code>/assist skills</code></td>
+<td>See sample requests that use bundled offline skills.</td>
+</tr>
+<tr>
+<td><code>/assist status</code></td>
+<td>Show the fallback policy and model readiness.</td>
+</tr>
+<tr>
+<td><code>/assist ai &lt;off|ask|auto&gt;</code></td>
+<td>Save the fallback policy for <code>/assist</code> and <code>/excel</code>. Default <code>off</code>; <code>ask</code> requires interactive confirmation and <code>auto</code> may invoke the configured model without asking. This is not a global model switch.</td>
+</tr>
+<tr>
+<td><code>/qwen [prompt]</code></td>
+<td>Explicitly invoke an installed llama.cpp model with a prompt, or open its interactive CLI if no prompt is given.</td>
+</tr>
+<tr>
+<td><code>/qwen status</code></td>
+<td>Check the runtime and model paths without starting the model.</td>
+</tr>
+<tr>
+<td><code>/mimic &lt;text&gt;</code></td>
+<td>Generate a rule-based response using the local conversation guide.</td>
+</tr>
+<tr>
+<td><code>/grammar &lt;text&gt;</code></td>
+<td>Apply supported English grammar rules and explain edits.</td>
+</tr>
+<tr>
+<td><code>/grammar file &lt;path&gt;</code></td>
+<td>Write a corrected copy of a <code>.txt</code> or <code>.md</code> file. Quote a path with spaces.</td>
+</tr>
+<tr>
+<td><code>/teach &lt;language&gt; [text]</code></td>
+<td>Save a code example, tip or error for later lookup.</td>
+</tr>
+<tr>
+<td><code>/remember &lt;language&gt; &lt;query&gt;</code></td>
+<td>Retrieve matching examples you taught Solace.</td>
+</tr>
+<tr>
+<td><code>/code &lt;language&gt; &lt;topic&gt;</code></td>
+<td>Show snippets with syntax highlighting; Bash and Python also have bundled local recipes.</td>
+</tr>
+<tr>
+<td><code>/ask bash &lt;topic&gt;</code>, <code>/debug &lt;error&gt;</code>, <code>/explain [bash] &lt;command&gt;</code></td>
+<td>Explain supported Bash concepts, diagnose common errors or break down a command. These commands do not execute the command you paste.</td>
+</tr>
+<tr>
+<td><code>/train chat [file.txt]</code></td>
+<td>Review an exported conversation, choose one speaker and explicitly approve local encrypted storage. The imported dataset does not yet change replies.</td>
+</tr>
+<tr>
+<td><code>/train status</code></td>
+<td>List stored local conversation profiles without showing approved message text.</td>
+</tr>
+</tbody>
+</table>
+<p>For a read-only lookup, try <code>/assist search my journal for Lagos</code> or
+<code>/assist what did I write about WordPress?</code>. Solace searches for the topic,
+not the whole sentence. Use <code>/assist show my weekly journal recap</code> or
+<code>/assist show my monthly diary summary</code> to see recent extractive recaps.
+These requests do not write journal entries or invoke a model.</p>
+<p><a href="model-free-use.html">Model-free use</a> explains the fallback policy and why it
+does not block explicit <code>/qwen</code> commands.</p>
+<h2 id="excel">Excel</h2>
+<p>Separate workbook arguments with a literal pipe (<code>|</code>) <strong>inside</strong> Solace.
+When passing the entire command through <code>-c</code>, quote the entire command so your
+shell does not interpret the pipe.</p>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>/excel &lt;question&gt;</code>, <code>/excel formula &lt;name&gt;</code></td>
+<td>Use the bundled guides when they cover your question. An unsupported question uses local Qwen only if the <code>/assist ai</code> fallback policy allows it; the default is <code>off</code>.</td>
+</tr>
+<tr>
+<td><code>/excel functions [term]</code></td>
+<td>Search the local formula name index.</td>
+</tr>
+<tr>
+<td><code>/excel inspect &lt;file&gt;</code></td>
+<td>Report sheets, sizes, formulas, tables, charts and existing pivots.</td>
+</tr>
+<tr>
+<td><code>/excel set &lt;file&gt;</code> <code>| &lt;sheet&gt; | &lt;cell&gt; | &lt;formula&gt;</code></td>
+<td>Write a formula to a new workbook copy.</td>
+</tr>
+<tr>
+<td><code>/excel make-chart &lt;file&gt;</code> <code>| &lt;sheet&gt; | &lt;range&gt; | &lt;type&gt; [| anchor]</code></td>
+<td>Create a bar, column, line or pie chart in a copy. Default anchor: <code>H2</code>.</td>
+</tr>
+<tr>
+<td><code>/excel summarize &lt;file&gt;</code> <code>| &lt;sheet&gt; | &lt;group header&gt; | &lt;value header&gt; | &lt;operation&gt;</code></td>
+<td>Create a grouped summary worksheet in a copy. Choose <code>sum</code>, <code>count</code> or <code>average</code>. Not a native Excel PivotTable.</td>
+</tr>
+</tbody>
+</table>
+<p>Solace uses <code>openpyxl</code> to read and write workbook files. It does not run Excel
+to recalculate formulas. Review a copy in your spreadsheet application before
+relying on it. See <a href="project-readme.html#excel-skill">Excel workflows</a> for full examples,
+including formula help and how to construct a native PivotTable in Excel.</p>
+<h2 id="files-project-inspection-and-external-commands">Files, project inspection and external commands</h2>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>/file &lt;request&gt;</code></td>
+<td>Find files, list large/recent files or request a move, copy, rename, folder creation, trash or restore. Mutations require confirmation and do not overwrite a destination.</td>
+</tr>
+<tr>
+<td><code>/file history</code>, <code>/file show trash</code>, <code>/file undo</code></td>
+<td>Show file operations, show recoverable trash or undo the latest supported mutation.</td>
+</tr>
+<tr>
+<td><code>/do inspect &lt;project&gt;</code>, <code>/do find &lt;project&gt;</code></td>
+<td>Inspect a folder or ZIP and suggest commands without executing project code. If a ZIP needs extraction, Solace asks before creating a new folder.</td>
+</tr>
+<tr>
+<td><code>/do run &lt;project&gt;</code></td>
+<td>Inspect, then show the command, working directory and risk. Each execution and any retry requires approval. Approve only trusted code; this is not a sandbox.</td>
+</tr>
+<tr>
+<td><code>/bash check &lt;command-or-path&gt;</code></td>
+<td>Validate Bash syntax and flag common risks without executing the command/script. A passing syntax check does not make a command safe.</td>
+</tr>
+<tr>
+<td><code>/bash do &lt;task&gt;</code></td>
+<td>Build a plan for a supported task and request approval before running the exact command. A task you approve may write files or use the network.</td>
+</tr>
+<tr>
+<td><code>/bash benchmark device</code></td>
+<td>Run the local, non-destructive device benchmark and save a report. See the <a href="bash_fluency_benchmark.html">benchmark guide</a>.</td>
+</tr>
+<tr>
+<td><code>/toolkit status</code>, <code>/toolkit list</code>, <code>/toolkit has &lt;tool&gt;</code></td>
+<td>Discover an installed Termux Toolkit on PATH.</td>
+</tr>
+<tr>
+<td><code>/toolkit man [category] [tool]</code></td>
+<td>Read Toolkit help via its public command interface.</td>
+</tr>
+<tr>
+<td><code>/toolkit run &lt;tool&gt; [args...]</code></td>
+<td>Invoke an installed tool via <code>ttk</code> with the supplied arguments. The invoked tool defines its own effects; Solace does not add a confirmation or sandbox.</td>
+</tr>
+</tbody>
+</table>
+<p>See <a href="project-readme.html#safe-file-manager">file safety and undo</a> and the
+<a href="termux_setup.html#optional-termux-toolkit-connection">Termux Toolkit connection</a>.</p>
+
+<footer><p>Solace is open source under the MIT license. This handbook tracks the repository; check your installed version before trying newer commands.</p><a href="https://github.com/Kanegraffiti/Solace/tree/d6f4474c6e471496bbc4d7a6d5c50d3f2d6ad550/docs">Documentation source</a> <span aria-hidden="true">·</span> <a href="https://pypi.org/project/kanegraffiti-solace/">PyPI</a> <span aria-hidden="true">·</span> <a href="#main">Back to top ↑</a></footer></main><nav class="jump" aria-label="On this page"><p>ON THIS PAGE</p><a href="#shell-commands">Shell commands</a><a href="#session-and-journal">Session and journal</a><a href="#assistant-reference-and-local-writing">Assistant, reference and local writing</a><a href="#excel">Excel</a><a href="#files-project-inspection-and-external-commands">Files, project inspection and external commands</a></nav></div></body></html>

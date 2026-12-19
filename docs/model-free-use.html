@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="The Solace handbook: installation, Termux, offline workflows and CLI reference.">
+<title>Use without a model · Solace</title><link rel="icon" href="mark.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css"></head>
+<body><a class="skip" href="#main">Skip to content</a>
+<header class="top"><div><a class="brand" href="./"><img src="mark.svg" width="34" height="34" alt="">Solace <span>DOCS</span></a>
+<a class="source" href="https://github.com/Kanegraffiti/Solace">GitHub <span aria-hidden="true">↗</span></a></div></header>
+<div class="layout"><nav class="side" aria-label="Documentation"><a class="home-link" href="./">Overview</a><div class="nav-group"><p>Get started</p><a href="install.html">Installation &amp; updates</a><a href="user_guide.html">First session</a><a href="termux_setup.html">Android &amp; Termux</a><a href="linux_setup.html">Linux setup</a><a href="offline-install.html">Offline installation</a></div><div class="nav-group"><p>Use Solace</p><a href="cli_reference.html">CLI reference</a><a href="overview.html">Local data &amp; privacy</a><a href="model-free-use.html" aria-current="page">Use without a model</a><a href="settings.html">Settings</a><a href="voice_training.html">Conversation import</a><a href="bash_fluency_benchmark.html">Device benchmark</a></div><div class="nav-group"><p>Build & release</p><a href="developer_guide.html">Developer guide</a><a href="pypi-release.html">PyPI release guide</a></div></nav>
+<main id="main" tabindex="-1" class="reading"><p class="eyebrow">SOLACE HANDBOOK</p><h1 id="solace-without-a-language-model">Solace without a language model</h1>
+<p>Solace's journal, search, bundled code and grammar help, and workbook/file
+operations can run without installing or calling an LLM. This is a way to use
+the current edition, not a separate security or compliance edition.</p>
+<ol>
+<li>Use the standard installer or an <a href="offline-install.html">offline kit</a> without
+the optional Qwen setup. Leave llama.cpp and a model unconfigured so that
+Solace cannot discover a runnable model via its default paths or its
+<code>SOLACE_LLAMA_*</code> / <code>SOLACE_QWEN_*</code> environment variables.</li>
+<li>Check <code>/assist status</code> and use <code>/assist ai off</code> to disable model fallback
+for both <code>/assist</code> and <code>/excel</code>. <code>/qwen status</code> checks runtime availability
+without running a prompt.</li>
+<li>Stick to the local workflows documented in the
+<a href="cli_reference.html">command reference</a>. For work that must stay on the
+device, keep network sync disabled and avoid running external commands or
+toolkits that can reach the network. Review where exports and logs are kept.</li>
+</ol>
+<p><strong><code>/assist ai off</code> is not an application-wide restriction.</strong> It controls
+model fallback for the assistant and Excel, including unsupported Excel
+questions routed through <code>/assist</code>. Direct <code>/qwen</code> still intentionally starts
+a configured model. A locally running LLM is still an LLM; offline does not
+mean model-free.</p>
+<p>Before working with a client's data, show them the actual workflow, relevant
+commands, what is written to disk and what optional capabilities are
+available. Get written approval for the tools you plan to use. If a client
+requires a build that cannot invoke a model or network service at all, <strong>the
+current general-purpose edition does not provide that guarantee</strong>.</p>
+
+<footer><p>Solace is open source under the MIT license. This handbook tracks the repository; check your installed version before trying newer commands.</p><a href="https://github.com/Kanegraffiti/Solace/tree/d6f4474c6e471496bbc4d7a6d5c50d3f2d6ad550/docs">Documentation source</a> <span aria-hidden="true">·</span> <a href="https://pypi.org/project/kanegraffiti-solace/">PyPI</a> <span aria-hidden="true">·</span> <a href="#main">Back to top ↑</a></footer></main></div></body></html>

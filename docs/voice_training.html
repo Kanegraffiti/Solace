@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="The Solace handbook: installation, Termux, offline workflows and CLI reference.">
+<title>Conversation import · Solace</title><link rel="icon" href="mark.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css"></head>
+<body><a class="skip" href="#main">Skip to content</a>
+<header class="top"><div><a class="brand" href="./"><img src="mark.svg" width="34" height="34" alt="">Solace <span>DOCS</span></a>
+<a class="source" href="https://github.com/Kanegraffiti/Solace">GitHub <span aria-hidden="true">↗</span></a></div></header>
+<div class="layout"><nav class="side" aria-label="Documentation"><a class="home-link" href="./">Overview</a><div class="nav-group"><p>Get started</p><a href="install.html">Installation &amp; updates</a><a href="user_guide.html">First session</a><a href="termux_setup.html">Android &amp; Termux</a><a href="linux_setup.html">Linux setup</a><a href="offline-install.html">Offline installation</a></div><div class="nav-group"><p>Use Solace</p><a href="cli_reference.html">CLI reference</a><a href="overview.html">Local data &amp; privacy</a><a href="model-free-use.html">Use without a model</a><a href="settings.html">Settings</a><a href="voice_training.html" aria-current="page">Conversation import</a><a href="bash_fluency_benchmark.html">Device benchmark</a></div><div class="nav-group"><p>Build & release</p><a href="developer_guide.html">Developer guide</a><a href="pypi-release.html">PyPI release guide</a></div></nav>
+<main id="main" tabindex="-1" class="reading"><p class="eyebrow">SOLACE HANDBOOK</p><h1 id="local-conversation-training">Local conversation training</h1>
+<p><code>/train chat</code> prepares an encrypted, user-approved conversation dataset for a future Solace voice profile. This
+first stage does not change Solace's replies yet.</p>
+<h2 id="import-workflow">Import workflow</h2>
+<ol>
+<li>Export a WhatsApp chat without media, or prepare a UTF-8 <code>.txt</code> file containing <code>Speaker: message</code> lines.</li>
+<li>Run <code>/train chat</code> and enter the file path or filename, or use <code>/train chat &lt;file.txt&gt;</code>.</li>
+<li>Choose the one participant whose writing style Solace may learn. Messages from all other participants are
+discarded after parsing and are never written to the training directory.</li>
+<li>Review messages flagged for identifiers, financial/medical/sexual/violent content, secrets, or offensive
+language. Choose <code>remove</code>, <code>redacted</code>, <code>keep</code>, <code>edit</code>, or <code>cancel</code> for each flagged message.</li>
+<li>Review the aggregate summary and explicitly approve encrypted storage.</li>
+</ol>
+<p>The source transcript is read locally, is never modified, and is never copied into Solace. Runs using
+<code>--accept-defaults</code> refuse imports because they cannot provide human review.</p>
+<h2 id="privacy-boundary">Privacy boundary</h2>
+<p>Pattern matching can identify common emails, URLs, phone/account-like numbers and selected sensitive terms. It
+cannot guarantee complete anonymisation: nicknames, names, indirect personal stories, unusual addresses and
+context-specific offensive language may not be recognised. The person importing the transcript remains responsible
+for final approval and should use <code>edit</code> or <code>remove</code> whenever a message should not be retained.</p>
+<p>Approved message text is encrypted with Solace's existing local cipher and saved at:</p>
+<pre><code class="language-text">~/.solace/training/voice/&lt;profile&gt;/approved_examples.enc
+</code></pre>
+<p>An unencrypted <code>import_report.json</code> stores only the profile label, aggregate counts and creation time. The profile
+label itself is therefore not secret. These files live outside the Git checkout and are preserved by <code>solace update</code>.
+An existing approved profile is never overwritten by another import.</p>
+
+<footer><p>Solace is open source under the MIT license. This handbook tracks the repository; check your installed version before trying newer commands.</p><a href="https://github.com/Kanegraffiti/Solace/tree/d6f4474c6e471496bbc4d7a6d5c50d3f2d6ad550/docs">Documentation source</a> <span aria-hidden="true">·</span> <a href="https://pypi.org/project/kanegraffiti-solace/">PyPI</a> <span aria-hidden="true">·</span> <a href="#main">Back to top ↑</a></footer></main><nav class="jump" aria-label="On this page"><p>ON THIS PAGE</p><a href="#import-workflow">Import workflow</a><a href="#privacy-boundary">Privacy boundary</a></nav></div></body></html>

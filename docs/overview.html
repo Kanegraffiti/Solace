@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="The Solace handbook: installation, Termux, offline workflows and CLI reference.">
+<title>Local data &amp; privacy · Solace</title><link rel="icon" href="mark.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css"></head>
+<body><a class="skip" href="#main">Skip to content</a>
+<header class="top"><div><a class="brand" href="./"><img src="mark.svg" width="34" height="34" alt="">Solace <span>DOCS</span></a>
+<a class="source" href="https://github.com/Kanegraffiti/Solace">GitHub <span aria-hidden="true">↗</span></a></div></header>
+<div class="layout"><nav class="side" aria-label="Documentation"><a class="home-link" href="./">Overview</a><div class="nav-group"><p>Get started</p><a href="install.html">Installation &amp; updates</a><a href="user_guide.html">First session</a><a href="termux_setup.html">Android &amp; Termux</a><a href="linux_setup.html">Linux setup</a><a href="offline-install.html">Offline installation</a></div><div class="nav-group"><p>Use Solace</p><a href="cli_reference.html">CLI reference</a><a href="overview.html" aria-current="page">Local data &amp; privacy</a><a href="model-free-use.html">Use without a model</a><a href="settings.html">Settings</a><a href="voice_training.html">Conversation import</a><a href="bash_fluency_benchmark.html">Device benchmark</a></div><div class="nav-group"><p>Build & release</p><a href="developer_guide.html">Developer guide</a><a href="pypi-release.html">PyPI release guide</a></div></nav>
+<main id="main" tabindex="-1" class="reading"><p class="eyebrow">SOLACE HANDBOOK</p><h1 id="how-solace-fits-together">How Solace fits together</h1>
+<p>Solace's supported entry point opens a Rich terminal CLI. Its main workflows
+are local: journal capture, search, recaps, taught code snippets, rule-based
+chat and grammar, Excel tools and the file manager. Start with the
+<a href="user_guide.html">user guide</a>, or use the <a href="cli_reference.html">CLI reference</a> as a
+lookup table.</p>
+<p>Solace also offers a Textual TUI and a separate, optional FastAPI and React
+web app from the repository. These are not required to use the terminal
+tools. The web app is intended for local use, not for publishing directly
+onto an untrusted network.</p>
+<h2 id="optional-services-are-separate">Optional services are separate</h2>
+<ul>
+<li><strong>A model is optional.</strong> If you separately provision llama.cpp and a compatible
+GGUF, Solace can run that model on device. This is different from deterministic
+lookups and still counts as LLM use. See <a href="model-free-use.html">model-free use</a>.</li>
+<li><strong>Network features are explicit.</strong> Installing, updating, and fetching a model
+require network access unless you already have the needed files. S3 and WebDAV
+need configuration. Toolkit tools and approved shell/project commands can
+also access the network, depending on what you run.</li>
+<li><strong>Voice is optional.</strong> Text-to-speech and speech-to-text require additional
+dependencies and are disabled in a fresh configuration. A
+<a href="voice_training.html">conversation dataset</a> is an import feature, not microphone
+input or training a model.</li>
+</ul>
+<h2 id="where-local-data-lives">Where local data lives</h2>
+<p>Default paths on Linux/Termux are below. Check <code>/settings info</code> if you've
+changed the storage locations.</p>
+<table>
+<thead>
+<tr>
+<th>Location</th>
+<th>What it can contain</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>~/.solaceconfig.json</code></td>
+<td>Storage paths, recovery key material, preferences and possibly sync credentials. Keep private.</td>
+</tr>
+<tr>
+<td><code>~/.solace/journal/entries.json</code></td>
+<td>Journal records. Entry bodies are encrypted by default, but that is not encryption for the whole data directory.</td>
+</tr>
+<tr>
+<td><code>~/.solace/session.log</code></td>
+<td>Plaintext command activity, including excerpts of certain journal entries or prompts, and mimic text. Treat the log as sensitive even when the journal is encrypted.</td>
+</tr>
+<tr>
+<td><code>~/.solace/training/</code></td>
+<td>Taught snippets, explicit Bash mappings and any separately approved conversation profiles. Not all training metadata is encrypted.</td>
+</tr>
+<tr>
+<td><code>~/.solace/conversation/</code></td>
+<td>Local data for rule-based mimic replies.</td>
+</tr>
+<tr>
+<td><code>~/.solace/file-history.jsonl</code> and <code>~/.solace/trash/</code></td>
+<td>Paths and actions used for file recovery, and recoverable copies of files you trashed through Solace.</td>
+</tr>
+</tbody>
+</table>
+<p>Solace does not import your normal shell history. A command that creates a
+readable export or workbook copy leaves that output as a normal local file.
+Do not share a full Solace directory, configuration, or diagnostic log without
+reviewing it. A current <a href="project-readme.html#backup-and-sync">journal archive</a> is not
+a full backup of these files or of your settings.</p>
+
+<footer><p>Solace is open source under the MIT license. This handbook tracks the repository; check your installed version before trying newer commands.</p><a href="https://github.com/Kanegraffiti/Solace/tree/d6f4474c6e471496bbc4d7a6d5c50d3f2d6ad550/docs">Documentation source</a> <span aria-hidden="true">·</span> <a href="https://pypi.org/project/kanegraffiti-solace/">PyPI</a> <span aria-hidden="true">·</span> <a href="#main">Back to top ↑</a></footer></main><nav class="jump" aria-label="On this page"><p>ON THIS PAGE</p><a href="#optional-services-are-separate">Optional services are separate</a><a href="#where-local-data-lives">Where local data lives</a></nav></div></body></html>
