@@ -55,7 +55,7 @@ encrypted journal you need the [separately kept recovery config and password](..
 | `/assist <request>` | Prefer a deterministic local skill; consider a local-model fallback only under the configured routing policy. |
 | `/assist skills` | See sample requests that use bundled offline skills. |
 | `/assist status` | Show the fallback policy and model readiness. |
-| `/assist ai <off\|ask\|auto>` | Save the fallback policy. Default `off`; `ask` requires interactive confirmation and `auto` may invoke the configured model without asking. This is not a global model switch. |
+| `/assist ai <off\|ask\|auto>` | Save the fallback policy for `/assist` and `/excel`. Default `off`; `ask` requires interactive confirmation and `auto` may invoke the configured model without asking. This is not a global model switch. |
 | `/qwen [prompt]` | Explicitly invoke an installed llama.cpp model with a prompt, or open its interactive CLI if no prompt is given. |
 | `/qwen status` | Check the runtime and model paths without starting the model. |
 | `/mimic <text>` | Generate a rule-based response using the local conversation guide. |
@@ -74,8 +74,8 @@ not the whole sentence. Use `/assist show my weekly journal recap` or
 `/assist show my monthly diary summary` to see recent extractive recaps.
 These requests do not write journal entries or invoke a model.
 
-[Model-free use](model-free-use.md) describes the direct Excel and model paths
-that are separate from the `/assist` fallback policy.
+[Model-free use](model-free-use.md) explains the fallback policy and why it
+does not block explicit `/qwen` commands.
 
 ## Excel
 
@@ -85,7 +85,7 @@ shell does not interpret the pipe.
 
 | Command | What it does |
 | --- | --- |
-| `/excel <question>`, `/excel formula <name>` | Use the bundled guides when they cover your question. An unsupported question can invoke an existing local Qwen setup. |
+| `/excel <question>`, `/excel formula <name>` | Use the bundled guides when they cover your question. An unsupported question uses local Qwen only if the `/assist ai` fallback policy allows it; the default is `off`. |
 | `/excel functions [term]` | Search the local formula name index. |
 | `/excel inspect <file>` | Report sheets, sizes, formulas, tables, charts and existing pivots. |
 | `/excel set <file>` `\| <sheet> \| <cell> \| <formula>` | Write a formula to a new workbook copy. |
