@@ -42,6 +42,9 @@ not receive unrestricted shell execution.
 
 ## Documentation
 
+Open the [Solace handbook](https://kanegraffiti.github.io/Solace/) for installation,
+Termux, offline use, and the CLI reference.
+
 New to Solace? Open the [documentation index](docs/README.md) or take the
 [first-session walkthrough](docs/user_guide.md). For precise command syntax,
 examples, and what each command can change or run, see the
