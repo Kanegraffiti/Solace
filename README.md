@@ -432,7 +432,7 @@ I finished the first deployment today
 | `/summarize [week\|month]` | Show recent extractive recaps. |
 | `/chat <message>` | Talk with the deterministic local memory companion. |
 | `/assist <request>` | Route work to deterministic skills before considering offline local AI. |
-| `/assist ai <off\|ask\|auto>` | Control local-model use; the default is `off`. |
+| `/assist ai <off\|ask\|auto>` | Control local model fallback for `/assist` and `/excel`; the default is `off`. |
 | `/assist status` | Show the current AI policy and local-model readiness. |
 | `/excel <question>` | Excel formulas, errors, PivotTables, charts and workbook tools. |
 | `/excel functions [term]` | Search the local Excel function-name index. |
@@ -510,9 +510,9 @@ unrecoverable.
 
 Local Qwen runs on the device through llama.cpp and does not require an OpenAI,
 Gemini, or other hosted-model API key. S3/WebDAV and other network-capable
-features remain opt-in. The `/assist ai off` policy is not a global model
-switch: direct `/qwen` and unsupported Excel questions can still use an
-available configured model. See [model-free use](docs/model-free-use.md)
+features remain opt-in. `/assist ai off` disables automatic model fallback
+for both `/assist` and `/excel`. It is not a global model switch: direct
+`/qwen` explicitly invokes a configured model. See [model-free use](docs/model-free-use.md)
 and [local data and privacy](docs/overview.md#where-local-data-lives).
 
 ## Backup and sync

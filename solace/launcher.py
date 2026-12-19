@@ -159,6 +159,16 @@ def _assistant_policy() -> str:
     return policy if policy in {"off", "ask", "auto"} else "off"
 
 
+def _confirm_local_fallback(question: str) -> bool:
+    if core.PROMPT_DEFAULTS_ONLY:
+        core.console.print("[yellow]Local-model approval is required; scripted mode will not assume consent.[/]")
+        return False
+    if not Confirm.ask(question, default=False):
+        core.console.print("[yellow]Local model was not used.[/]")
+        return False
+    return True
+
+
 def _handle_assist(args: str) -> None:
     request = args.strip()
     if request.casefold() in {"help", "skills"}:
@@ -177,7 +187,7 @@ def _handle_assist(args: str) -> None:
         ready, message = runtime_status()
         core.console.print(
             Panel(
-                f"AI policy: [bold]{_assistant_policy()}[/bold]\n{escape(message)}",
+                f"Local fallback for /assist and /excel: [bold]{_assistant_policy()}[/bold]\n{escape(message)}",
                 title="Assistant status",
                 border_style="green" if ready else "yellow",
             )
@@ -190,7 +200,7 @@ def _handle_assist(args: str) -> None:
             return
         core.CONFIG.setdefault("assistant", {})["ai_policy"] = policy
         save_config(core.CONFIG)
-        core.console.print(f"[green]Assistant AI policy set to {policy}.[/]")
+        core.console.print(f"[green]Local fallback for /assist and /excel set to {policy}.[/]")
         return
     try:
         decision = route_request(request)
@@ -222,13 +232,8 @@ def _handle_assist(args: str) -> None:
     if not ready:
         core.console.print(Panel(message, title="Local model unavailable", border_style="yellow"))
         return
-    if policy == "ask":
-        if core.PROMPT_DEFAULTS_ONLY:
-            core.console.print("[yellow]Local-model approval is required; scripted mode will not assume consent.[/]")
-            return
-        if not Confirm.ask("No deterministic skill matched. Ask the offline local model?", default=False):
-            core.console.print("[yellow]Local model was not used.[/]")
-            return
+    if policy == "ask" and not _confirm_local_fallback("No deterministic skill matched. Ask the offline local model?"):
+        return
     core.console.print("[dim]Local model · llama.cpp (offline)[/]")
     try:
         run_local_model(decision.arguments, interactive=False)
@@ -908,6 +913,18 @@ def _show_workbook_inspection(path: Path, rows: list[dict[str, object]]) -> None
 
 
 def _excel_qwen_fallback(prompt: str) -> None:
+    policy = _assistant_policy()
+    if policy == "off":
+        core.console.print(
+            Panel(
+                "There is no bundled guide for this Excel question. Local model fallback is off.\n\n"
+                "Try /excel functions <term> to search the local formula index, or /excel for supported workflows.",
+                title="Excel",
+                border_style="yellow",
+            )
+        )
+        return
+
     ready, message = runtime_status()
     if not ready:
         core.console.print(
@@ -918,6 +935,10 @@ def _excel_qwen_fallback(prompt: str) -> None:
                 border_style="yellow",
             )
         )
+        return
+    if policy == "ask" and not _confirm_local_fallback(
+        "There is no bundled guide for this Excel question. Ask the offline local model?"
+    ):
         return
     core.console.print("[dim]Using local Qwen as Solace's Excel explanation layer.[/]")
     try:
@@ -1035,7 +1056,7 @@ def _extended_help(_: str) -> None:
     table.add_row("/qwen", "Open an interactive local Qwen chat")
     table.add_row("/qwen status", "Check the llama.cpp runtime and Qwen model paths")
     table.add_row("/assist <request>", "Route a request to a deterministic skill before optional local AI")
-    table.add_row("/assist ai <off|ask|auto>", "Control whether the assistant may use a local model")
+    table.add_row("/assist ai <off|ask|auto>", "Control local model fallback for /assist and /excel")
     table.add_row("/assist status", "Show assistant policy and local-model readiness")
     table.add_row("/assist skills", "See examples of supported offline requests")
     table.add_row("/excel <question>", "Excel formulas, PivotTables, charts, errors and workbook tools")
