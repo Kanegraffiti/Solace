@@ -43,3 +43,25 @@ def test_assist_ask_does_not_assume_consent_in_scripts(temp_home, monkeypatch):
     launcher._handle_assist("compare two fantasy stories")
 
     assert "approval is required" in printed[-1]
+
+
+def test_journal_help_search_and_recap_work_without_model(temp_home, monkeypatch):
+    launcher = _launcher()
+    printed = []
+    calls = []
+    monkeypatch.setattr(launcher.core.console, "print", lambda *args, **kw: printed.extend(args))
+
+    def unexpected_model(*args, **kwargs):
+        raise AssertionError("Read-only journal workflow must not touch the model")
+
+    monkeypatch.setattr(launcher, "runtime_status", unexpected_model)
+    monkeypatch.setattr(launcher, "run_local_model", unexpected_model)
+    monkeypatch.setitem(launcher.core.COMMANDS, "search", lambda text: calls.append(("search", text)))
+    monkeypatch.setitem(launcher.core.COMMANDS, "summarize", lambda period: calls.append(("recap", period)))
+
+    launcher._handle_assist("skills")
+    launcher._handle_assist("What did I write about WordPress?")
+    launcher._handle_assist("show my monthly diary recap")
+
+    assert len(printed[0].rows) >= 4
+    assert calls == [("search", "WordPress"), ("recap", "month")]

@@ -24,6 +24,40 @@ def _contains(text: str, words: set[str]) -> bool:
     return bool(set(re.findall(r"[a-z0-9]+", text.casefold())) & words)
 
 
+_JOURNAL_TOPIC = re.compile(
+    r"^(?:please\s+)?(?:search(?:\s+in)?|find(?:\s+in)?|look\s+in|recall)\s+"
+    r"(?:my\s+|the\s+)?(?:journal(?:\s+(?:entries|memories))?|diary(?:\s+entries)?|"
+    r"notes|memor(?:y|ies))\s+(?:for|about|of)\b\s*(.*)$",
+    re.IGNORECASE | re.DOTALL,
+)
+_JOURNAL_QUESTION = re.compile(
+    r"^(?:what\s+did\s+i\s+(?:write|note|record)|do\s+i\s+have\s+notes)"
+    r"\s+about\s+(.+?)\s*[?]?$",
+    re.IGNORECASE | re.DOTALL,
+)
+_JOURNAL_RECAP = re.compile(
+    r"^(?:please\s+)?(?:(?:show|give)(?:\s+me)?\s+)?(?:my\s+|the\s+|a\s+)?"
+    r"(?:recent\s+)?(weekly|monthly)\s+(?:journal|diary)\s+(?:recaps?|summar(?:y|ies))[.!?]?$",
+    re.IGNORECASE,
+)
+
+
+def _journal_route(request: str) -> Optional[AssistantRoute]:
+    """Recognise explicit, read-only journal requests and isolate the search topic."""
+    recap = _JOURNAL_RECAP.fullmatch(request)
+    if recap:
+        period = "week" if recap.group(1).lower() == "weekly" else "month"
+        return AssistantRoute("deterministic", "summarize", period, "local journal recaps")
+
+    search = _JOURNAL_TOPIC.fullmatch(request) or _JOURNAL_QUESTION.fullmatch(request)
+    if search:
+        topic = search.group(1).strip()
+        if not topic:
+            raise ValueError("What should I look for? Try: /assist search my journal for Lagos")
+        return AssistantRoute("deterministic", "search", topic, "local memory search")
+    return None
+
+
 def route_request(request: str) -> AssistantRoute:
     """Select a deterministic Solace skill before considering a local model."""
 
@@ -39,6 +73,10 @@ def route_request(request: str) -> AssistantRoute:
     )
     if grammar and grammar.group(1).strip():
         return AssistantRoute("deterministic", "grammar", grammar.group(1).strip(), "English editing")
+
+    journal = _journal_route(clean)
+    if journal is not None:
+        return journal
 
     if _contains(lower, {"file", "folder", "directory"}) and _contains(
         lower, {"find", "copy", "move", "rename", "delete", "trash", "restore", "list"}
@@ -63,11 +101,6 @@ def route_request(request: str) -> AssistantRoute:
         return AssistantRoute("deterministic", "bash", f"check {command}", "Bash syntax checking")
     if _contains(lower, {"bash", "shell", "termux"}):
         return AssistantRoute("deterministic", "ask", f"bash {clean}", "offline Bash knowledge")
-
-    if _contains(lower, {"journal", "diary", "memory", "memories"}) and _contains(
-        lower, {"find", "search", "remember", "recall"}
-    ):
-        return AssistantRoute("deterministic", "search", clean, "local memory search")
 
     return AssistantRoute("local_model", None, clean, "no confident deterministic skill matched")
 

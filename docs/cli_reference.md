@@ -53,6 +53,7 @@ encrypted journal you need the [separately kept recovery config and password](..
 | --- | --- |
 | `/chat <message>` | Get a deterministic, offline response, optionally recalling relevant journal entries. It does not create a diary entry, but the local session log can retain a prompt excerpt. |
 | `/assist <request>` | Prefer a deterministic local skill; consider a local-model fallback only under the configured routing policy. |
+| `/assist skills` | See sample requests that use bundled offline skills. |
 | `/assist status` | Show the fallback policy and model readiness. |
 | `/assist ai <off\|ask\|auto>` | Save the fallback policy. Default `off`; `ask` requires interactive confirmation and `auto` may invoke the configured model without asking. This is not a global model switch. |
 | `/qwen [prompt]` | Explicitly invoke an installed llama.cpp model with a prompt, or open its interactive CLI if no prompt is given. |
@@ -66,6 +67,12 @@ encrypted journal you need the [separately kept recovery config and password](..
 | `/ask bash <topic>`, `/debug <error>`, `/explain [bash] <command>` | Explain supported Bash concepts, diagnose common errors or break down a command. These commands do not execute the command you paste. |
 | `/train chat [file.txt]` | Review an exported conversation, choose one speaker and explicitly approve local encrypted storage. The imported dataset does not yet change replies. |
 | `/train status` | List stored local conversation profiles without showing approved message text. |
+
+For a read-only lookup, try `/assist search my journal for Lagos` or
+`/assist what did I write about WordPress?`. Solace searches for the topic,
+not the whole sentence. Use `/assist show my weekly journal recap` or
+`/assist show my monthly diary summary` to see recent extractive recaps.
+These requests do not write journal entries or invoke a model.
 
 [Model-free use](model-free-use.md) describes the direct Excel and model paths
 that are separate from the `/assist` fallback policy.
