@@ -12,6 +12,7 @@ examples you can follow end to end.
 | `solace --help` | Show the shell-level flags. |
 | `solace --version` | Print the installed distribution version for PyPI installs. The Git-checkout wrapper does not provide this flag; use `git log -1 --oneline` from the checkout to identify its revision. |
 | `solace update` | Upgrade an isolated PyPI installation (0.1.1+) or fast-forward a clean canonical Git checkout installed by the checkout installer. Needs internet; see [installation](../README.md#install-from-pypi) and [Termux recovery](termux_setup.md). |
+| `solace check-website "./client site"` | Preview a local website handover check and confirm before running Parslet and TTK. |
 | `solace --tui` | Open the optional Textual interface. It cannot be combined with scripted commands. `Ctrl+Q` exits the TUI. |
 | `solace -c "/excel XLOOKUP"` | Run one command. Repeat `-c` (or `--command`) to run several, in order. |
 | `solace --command-file commands.txt` | Run nonempty lines from a UTF-8 file. If combined with `-c`, the `-c` commands run first. |
@@ -26,6 +27,23 @@ such as `/diary`, `/export`, Excel copy creation, explicit model calls and
 `/toolkit run` can still perform their documented actions. Read a command file
 before running it: non-command text is saved as a diary entry, not ignored as
 a comment.
+
+### Website handover check
+
+Run `solace check-website "./client site"` and confirm at the prompt. Use the
+exact folder, not a project name or archive. On confirmation, Parslet runs
+Solace's bundled workflow with `--offline --no-cache`. TTK compares expected
+environment setting names with the project's local configuration; the report
+shows missing names, never values. The check does not modify the website,
+start a server, use a model, or access your Solace journal. It will not run
+without an interactive confirmation.
+
+This requires trusted local installs of Parslet and TTK on PATH. Use Parslet
+0.6.3 and a TTK build that includes
+[site-env-check JSON mode](https://github.com/Kanegraffiti/Termux-toolkit/pull/21).
+The TTK 1.0.0a1 wheel does not include that mode; Solace never installs or
+upgrades it for you. Exit codes: 0 for all present or cancelled, 1 for missing
+settings, and 2 when the check cannot run.
 
 ## Session and journal
 
