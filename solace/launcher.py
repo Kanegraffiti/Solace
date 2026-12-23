@@ -46,6 +46,12 @@ if __name__ == "__main__" and sys.argv[1:2] == ["update"]:
     raise SystemExit(_run_update(sys.argv[1:]))
 
 
+if __name__ == "__main__" and sys.argv[1:2] == ["check-website"]:
+    from solace.website_handover import main as check_website
+
+    raise SystemExit(check_website(sys.argv[2:]))
+
+
 from solace.termux_compat import ensure_termux_cryptography_compatible, is_termux  # noqa: E402
 
 # Some Android 16 / current Termux combinations do not expose CPython symbols
@@ -1098,6 +1104,10 @@ def main(argv: Optional[list[str]] = None) -> int:
     args = list(sys.argv[1:] if argv is None else argv)
     if args and args[0] == "update":
         return _run_update(args)
+    if args and args[0] == "check-website":
+        from solace.website_handover import main as check_website
+
+        return check_website(args[1:])
     _register_extensions()
     if not _is_scripted(args) and startup_manual_enabled():
         _show_manual()

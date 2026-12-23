@@ -20,6 +20,10 @@ def main() -> int:
         from solace.package_update import update_package
 
         return update_package(DISTRIBUTION)
+    if args and args[0] == "check-website":
+        from solace.website_handover import main as check_website
+
+        return check_website(args[1:])
     from solace.launcher import main as launch
 
     return launch(args)
