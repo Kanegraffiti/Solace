@@ -1,7 +1,7 @@
 # From Parslet PR #91 (ba6a3d1), licensed under MIT.
 # MIT License
 #
-# Copyright (c) 2025 Annabelle Kelechi Nwankwo 
+# Copyright (c) 2025 Annabelle Kelechi Nwankwo
 #
 # Permission is hereby granted, free of charge, to any person obtaining a copy
 # of this software and associated documentation files (the "Software"), to deal
