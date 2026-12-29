@@ -2,6 +2,7 @@ import ast
 import csv
 import subprocess
 import sys
+from pathlib import Path
 
 import pytest
 
@@ -60,13 +61,15 @@ def test_csv_recipe_keeps_first_valid_row_and_never_overwrites(tmp_path):
 @pytest.mark.parametrize("entry_point", ["/assist python", "/code python"])
 def test_cli_teaches_csv_without_opening_or_writing_files(tmp_path, monkeypatch, entry_point):
     monkeypatch.setenv("HOME", str(tmp_path))
+    monkeypatch.setenv("PYTHONPATH", str(Path(__file__).resolve().parents[1]))
     result = subprocess.run(
         [sys.executable, "-m", "solace", "--accept-defaults", "-c", entry_point + " clean a CSV"],
         cwd=tmp_path,
         capture_output=True,
         text=True,
-        check=True,
+        check=False,
     )
+    assert result.returncode == 0, result.stderr
     assert "csv.DictReader" in result.stdout
     assert "refuses to overwrite" in " ".join(result.stdout.replace("│", " ").split())
     assert not list(tmp_path.glob("*.csv"))
