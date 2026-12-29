@@ -185,6 +185,7 @@ def _handle_assist(args: str) -> None:
         table.add_row("/assist search my journal for Lagos", "Search your local diary and notes")
         table.add_row("/assist show my weekly journal recap", "Recent extractive recaps from your entries")
         table.add_row("/assist explain Bash pipes", "Bundled Bash reference")
+        table.add_row("/assist python clean a CSV", "Bundled Python automation recipes")
         table.add_row("/assist make an Excel formula for totals", "Local Excel guide when the question is covered")
         core.console.print(table)
         core.console.print("These examples do not require a model. Use /assist status to check your fallback policy.")

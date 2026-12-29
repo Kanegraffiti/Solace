@@ -78,6 +78,10 @@ def route_request(request: str) -> AssistantRoute:
     if journal is not None:
         return journal
 
+    python = re.match(r"^(?:python|py)(?:\s+|:\s*)(.+)$", clean, re.IGNORECASE | re.DOTALL)
+    if python and python.group(1).strip():
+        return AssistantRoute("deterministic", "code", f"python {python.group(1).strip()}", "offline Python reference")
+
     if _contains(lower, {"file", "folder", "directory"}) and _contains(
         lower, {"find", "copy", "move", "rename", "delete", "trash", "restore", "list"}
     ):
@@ -93,9 +97,7 @@ def route_request(request: str) -> AssistantRoute:
 
     terminal_do = re.match(r"^(?:please\s+)?(?:bash|terminal)\s+(?:do\s+)?(.+)$", clean, re.IGNORECASE)
     if terminal_do:
-        return AssistantRoute(
-            "deterministic", "bash", "do " + terminal_do.group(1).strip(), "checked terminal task"
-        )
+        return AssistantRoute("deterministic", "bash", "do " + terminal_do.group(1).strip(), "checked terminal task")
     if lower.startswith(("check bash ", "validate bash ")):
         command = clean.split(" ", 2)[2]
         return AssistantRoute("deterministic", "bash", f"check {command}", "Bash syntax checking")
