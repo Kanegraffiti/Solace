@@ -49,7 +49,7 @@ Solace source checkout, use a virtual environment and run:
 ```sh
 python -m pip install build
 python -m build
-python scripts/build-offline-kit.py dist/kanegraffiti_solace-0.1.1-py3-none-any.whl Solace-Offline
+python scripts/build-offline-kit.py dist/kanegraffiti_solace-0.1.2-py3-none-any.whl Solace-Offline
 python scripts/check-offline-kit.py Solace-Offline
 ```
 
