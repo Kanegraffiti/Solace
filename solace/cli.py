@@ -33,7 +33,7 @@ from solace.configuration import (
     update_tone,
 )
 from solace.device_benchmark import run_device_benchmark
-from solace.logic import bash_intel, python_intel
+from solace.logic import bash_intel, python_intel, python_workbench
 from solace.logic.companion import respond as companion_respond
 from solace.logic.converse import ConversationState
 from solace.semantic import recent_recaps
@@ -427,6 +427,28 @@ def _handle_code(args: str) -> None:
         return
 
     if language.lower() in {"python", "py"}:
+        mode, _, subject = prompt.strip().partition(" ")
+        if mode.casefold() in {"debug", "complete"}:
+            try:
+                paths = shlex.split(subject)
+                if len(paths) != 1:
+                    raise ValueError('Give one .py path; quote it if it contains spaces.')
+                source = python_workbench.read_source(Path(paths[0]).expanduser())
+                analyse = (
+                    python_workbench.debug_source if mode.casefold() == "debug" else python_workbench.complete_source
+                )
+                preview = analyse(source)
+            except (OSError, ValueError, UnicodeError, SyntaxError, LookupError) as exc:
+                console.print(Text(str(exc)))
+                return
+            if preview.code:
+                example = Syntax(preview.code, "python", line_numbers=False, word_wrap=True)
+                console.print(Panel(Group(example, Text("\n" + preview.explanation)), title="Python suggestion"))
+            else:
+                console.print(Panel(Text(preview.explanation), title="Python review"))
+            return
+        if mode.casefold() == "generate":
+            prompt = subject
         python_result = python_intel.lookup_python(prompt)
         if not python_result:
             console.print(
