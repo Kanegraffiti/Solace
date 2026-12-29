@@ -94,6 +94,22 @@ For Python help, try `/assist python clean a CSV`, `/assist python read an xlsx`
 your data. Explicit Python requests stay in the offline reference; an unsupported
 question receives a coverage message, not a model answer.
 
+For a small Python coding task, use `/assist python generate argparse` to get a
+reviewable starter. `/assist python debug script.py` checks syntax and flags a
+mutable default, but does not execute the script or test runtime behaviour.
+`/assist python complete script.py` suggests a body for one supported empty
+helper such as `normalise_status(value)`, `normalise_header(value)`, or
+`is_blank(value)`. Start with a top-level function whose body is just `pass`.
+Quote paths containing spaces. Debug and complete read one file up to 32 KiB
+and never save changes.
+
+Solace keeps these examples short: explicit inputs, one job at a time, no
+silent edits, and a concrete check to try. Examples are original and informed by
+the Python documentation for [argparse](https://docs.python.org/3/library/argparse.html),
+[ASTs](https://docs.python.org/3/library/ast.html), and
+[errors and exceptions](https://docs.python.org/3/tutorial/errors.html).
+No language model is trained or invoked by these commands.
+
 For a read-only lookup, try `/assist search my journal for Lagos` or
 `/assist what did I write about WordPress?`. Solace searches for the topic,
 not the whole sentence. Use `/assist show my weekly journal recap` or
