@@ -430,7 +430,8 @@ def _handle_code(args: str) -> None:
         python_result = python_intel.lookup_python(prompt)
         if not python_result:
             console.print(
-                "[yellow]I do not have a reliable offline Python recipe for that yet. See /assist skills for examples.[/]"
+                "[yellow]I do not have a reliable offline Python recipe for that yet. "
+                "See /assist skills for examples.[/]"
             )
             return
         if python_result.confidence < 0.7:
