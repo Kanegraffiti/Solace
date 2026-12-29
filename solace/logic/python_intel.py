@@ -6,6 +6,8 @@ import re
 from dataclasses import dataclass
 from typing import Optional
 
+from solace.logic import python_workflows as workflows
+
 
 @dataclass(frozen=True)
 class PythonAnswer:
@@ -53,8 +55,10 @@ _RECIPES = (
     ),
     (
         {"arguments", "cli", "argparse"},
-        'import argparse\n\nparser = argparse.ArgumentParser()\nparser.add_argument("name")\nargs = parser.parse_args()\nprint(f"Hello, {args.name}!")',
-        "argparse is the standard-library command-line argument parser.",
+        workflows.CLI_ARGUMENTS,
+        "Save as preview.py, then run python preview.py shipments.csv. "
+        "argparse supplies --help and reports bad input with a nonzero exit status. "
+        "This example checks the path without opening the file.",
     ),
     (
         {"exception", "error", "handle"},
@@ -64,19 +68,128 @@ _RECIPES = (
 )
 
 
-def _tokens(text: str) -> set[str]:
-    return set(re.findall(r"[a-z0-9_]+", text.lower()))
+# Specific phrases take precedence over the introductory examples.
+_WORKFLOWS = (
+    (
+        (
+            "check python environment",
+            "check pip environment",
+            "pip interpreter",
+            "pip environment",
+            "modulenotfounderror",
+            "modulenotfounderror for",
+            "modulenotfounderror no module named",
+            "virtual environment check",
+        ),
+        workflows.ENVIRONMENT_CHECK,
+        "Run this using the interpreter that failed. Replace openpyxl with the "
+        "top-level import name you are diagnosing. Compare the printed interpreter "
+        "with python -m pip --version. On Termux, use a project virtual environment; "
+        "do not replace Termux's system pip with pip install --upgrade pip.",
+    ),
+    (
+        (
+            "clean csv",
+            "clean a csv",
+            "csv cleanup",
+            "validate csv",
+            "validate a csv",
+            "deduplicate csv",
+            "deduplicate a csv",
+            "tidy csv",
+        ),
+        workflows.CSV_CLEANUP,
+        "This shipment example requires shipment_id and status. It keeps the first valid "
+        "row for each ID, flags skipped rows, and writes a new file. Exclusive creation "
+        "refuses to overwrite an existing output. Adjust the schema for your own data.",
+    ),
+    (
+        (
+            "inspect xlsx",
+            "read xlsx",
+            "read an xlsx",
+            "inspect excel",
+            "openpyxl",
+            "read a workbook",
+            "inspect a workbook",
+        ),
+        workflows.EXCEL_INSPECTION,
+        "With openpyxl installed, inspect five rows from the first sheet without saving "
+        "anything. data_only=False returns formulas, not calculated values. This does "
+        "not require Excel or a Google account.",
+    ),
+    (
+        (
+            "dry run rename",
+            "dry run for renaming",
+            "preview renames",
+            "preview a rename",
+            "preview file renames",
+            "batch rename",
+        ),
+        workflows.FILE_PREVIEW,
+        "This example only prints proposed changes. Review them before adding any "
+        "rename call; an existing destination is flagged, not overwritten.",
+    ),
+    (
+        ("unit test", "unit tests", "unittest", "test a function"),
+        workflows.UNIT_TEST,
+        "Save as test_status.py and run python -m unittest test_status. Start with "
+        "one normal case and one edge case. No extra package is required.",
+    ),
+    (
+        (
+            "dependency order",
+            "task dependencies",
+            "workflow dependencies",
+            "topological sort",
+            "topologicalsorter",
+            "dag",
+        ),
+        workflows.WORKFLOW_ORDER,
+        "Python 3.9+ can order dependent tasks with graphlib. This prints the plan "
+        "without running its steps. Use Parslet when you want to run and manage a workflow.",
+    ),
+)
+
+
+def _words(text: str) -> list[str]:
+    return re.findall(r"[a-z0-9_]+", text.casefold())
 
 
 def lookup_python(query: str) -> Optional[PythonAnswer]:
-    """Return the best built-in recipe for *query*, or ``None`` when uncertain."""
-    query_tokens = _tokens(query)
+    """Return a supported built-in recipe or abstain on weak matches."""
+    words = _words(query)
+    normalised = " " + " ".join(words) + " "
+    candidates = [
+        (len(phrase.split()), code, explanation)
+        for phrases, code, explanation in _WORKFLOWS
+        for phrase in phrases
+        if f" {phrase} " in normalised
+    ]
+    if candidates:
+        strongest = max(item[0] for item in candidates)
+        choices = {(code, explanation) for size, code, explanation in candidates if size == strongest}
+        if len(choices) != 1:
+            return None
+        code, explanation = choices.pop()
+        return PythonAnswer(code, explanation, 1.0)
+
+    # Preserve direct topic lookups but do not give a generic answer for a word
+    # such as "error", "read" or "file" buried in an unrelated question.
+    tokens = set(words) - {"python", "py"}
+    if tokens in ({"json"}, {"file"}):
+        return None
     matches = []
     for keywords, code, explanation in _RECIPES:
-        score = len(query_tokens & keywords)
-        if score:
+        score = len(tokens & keywords)
+        if score >= 2 or (score == 1 and len(tokens) == 1):
             matches.append((score, len(keywords), code, explanation))
     if not matches:
         return None
-    score, keyword_count, code, explanation = max(matches, key=lambda item: item[0])
-    return PythonAnswer(code, explanation, min(1.0, 0.35 + score / keyword_count))
+    strongest = max(item[0] for item in matches)
+    choices = [(size, code, explanation) for score, size, code, explanation in matches if score == strongest]
+    if len(choices) != 1:
+        return None
+    size, code, explanation = choices[0]
+    return PythonAnswer(code, explanation, min(1.0, 0.35 + strongest / size))

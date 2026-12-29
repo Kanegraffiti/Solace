@@ -11,11 +11,12 @@ from datetime import datetime
 from pathlib import Path
 from typing import Callable, Dict, Optional
 
-from rich.console import Console
+from rich.console import Console, Group
 from rich.panel import Panel
 from rich.prompt import Confirm, Prompt
 from rich.syntax import Syntax
 from rich.table import Table
+from rich.text import Text
 
 from solace import journal, trainer
 from solace import sync as sync_service
@@ -429,13 +430,14 @@ def _handle_code(args: str) -> None:
         python_result = python_intel.lookup_python(prompt)
         if not python_result:
             console.print(
-                "[yellow]I do not have a reliable offline Python recipe for that yet. Try /teach python ...[/]"
+                "[yellow]I do not have a reliable offline Python recipe for that yet. "
+                "See /assist skills for examples.[/]"
             )
             return
         if python_result.confidence < 0.7:
             console.print("[yellow]This is a broad match; review and adapt it before use.[/]")
         syntax = Syntax(python_result.code, "python", line_numbers=False, word_wrap=True)
-        console.print(Panel(syntax, title="Python", subtitle=python_result.explanation))
+        console.print(Panel(Group(syntax, Text("\n" + python_result.explanation)), title="Python"))
         return
 
     results = trainer_controller.query(language, prompt)

@@ -86,6 +86,14 @@ encrypted journal you need the [separately kept recovery config and password](..
 | `/train chat [file.txt]` | Review an exported conversation, choose one speaker and explicitly approve local encrypted storage. The imported dataset does not yet change replies. |
 | `/train status` | List stored local conversation profiles without showing approved message text. |
 
+For Python help, try `/assist python clean a CSV`, `/assist python read an xlsx`,
+`/assist python preview file renames`, `/assist python write a unit test`, or
+`/assist python run tasks in dependency order`. For import problems, try
+`/assist python check pip environment`. The same examples work with
+`/code python`. Solace explains the examples without running them or opening
+your data. Explicit Python requests stay in the offline reference; an unsupported
+question receives a coverage message, not a model answer.
+
 For a read-only lookup, try `/assist search my journal for Lagos` or
 `/assist what did I write about WordPress?`. Solace searches for the topic,
 not the whole sentence. Use `/assist show my weekly journal recap` or
